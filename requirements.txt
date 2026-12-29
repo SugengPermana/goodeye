@@ -1,0 +1,14 @@
+# Goods Eye v2 — dependency runtime CLI (Termux / laptop / VPS / Docker)
+# Install:  pip install -r requirements.txt  &&  pip install -e .
+# Uji:      pip install -e ".[dev]"   (menyertakan dependency test + legacy web)
+#
+# Dashboard web sudah dipensiunkan dari antarmuka utama. Dependency FastAPI/
+# uvicorn/websockets tidak lagi dibutuhkan untuk CLI; bila perlu untuk
+# mengembangkan backend web lama: pip install -e ".[web]"
+httpx>=0.27
+dnspython>=2.6
+beautifulsoup4>=4.12
+PyYAML>=6.0
+argon2-cffi>=23.1
+cryptography>=42.0
+phonenumbers>=8.13

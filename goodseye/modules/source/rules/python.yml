@@ -1,0 +1,170 @@
+language: python
+name: Python
+extensions: [".py", ".pyw"]
+rules:
+  - id: py-eval-exec
+    title: "Penggunaan eval()/exec() — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \b(?:eval|exec)\s*\(
+    remediation: "Hindari eval/exec pada input; gunakan ast.literal_eval untuk data literal atau logika eksplisit."
+  - id: py-subprocess-shell-true
+    title: "subprocess dengan shell=True"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      (?s)subprocess\.(?:run|Popen|call|check_output|check_call|getoutput|getstatusoutput)\s*\([^)]{0,500}?shell\s*=\s*True
+    remediation: "Gunakan shell=False dan argumen berupa list; jangan teruskan input user ke shell."
+  - id: py-os-system
+    title: "os.system()/os.popen() — eksekusi perintah shell"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \bos\.(?:system|popen)\s*\(
+    remediation: "Gunakan subprocess.run dengan list argumen dan shell=False."
+  - id: py-pickle-loads
+    title: "Deserialisasi tidak aman (pickle.load/loads, marshal, dill)"
+    severity: high
+    cwe: CWE-502
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \b(?:pickle|cPickle|_pickle|dill|marshal)\.(?:load|loads)\s*\(
+    remediation: "Gunakan JSON atau format tervalidasi; bila pickle tak terhindarkan, verifikasi HMAC dan jangan terima dari user."
+  - id: py-yaml-load
+    title: "yaml.load() tanpa SafeLoader"
+    severity: high
+    cwe: CWE-502
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \byaml\.load\s*\((?![^)\n]*(?:SafeLoader|CSafeLoader|BaseLoader))[^)\n]*\)
+    exclude_pattern: |-
+      \byaml\.(?:safe_load|load_all)\b
+    remediation: "Gunakan yaml.safe_load() atau Loader=yaml.SafeLoader."
+  - id: py-django-mark-safe
+    title: "django mark_safe() pada data dinamis (potensi XSS)"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      \bmark_safe\s*\(
+    remediation: "Hindari mark_safe untuk input user; gunakan escape() atau format_html()."
+  - id: py-sql-fstring
+    title: "Query SQL dibentuk dengan f-string (SQL injection)"
+    severity: high
+    cwe: CWE-89
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      (?i)\b(?:execute|executemany|raw)\s*\(\s*f["'][^"'\n]*(?:SELECT|INSERT|UPDATE|DELETE|WHERE)[^"'\n]*\{
+    remediation: "Gunakan query berparameter (%s / :name) dan kirim nilai terpisah."
+  - id: py-sql-fstring-var
+    title: "f-string berisi SQL (potensi SQL injection)"
+    severity: high
+    cwe: CWE-89
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)f["'][^"'\n]*(?:SELECT\s+[^"'\n]*FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)[^"'\n]*\{
+    remediation: "Gunakan parameter terikat; jangan interpolasi variabel ke string SQL."
+  - id: py-sql-format
+    title: "Query SQL dibentuk dengan % atau .format()"
+    severity: medium
+    cwe: CWE-89
+    cvss: 6.5
+    confidence: medium
+    pattern: |-
+      (?i)["'][^"'\n]*(?:SELECT|INSERT|UPDATE|DELETE)[^"'\n]*["']\s*(?:%\s*\(|\.format\s*\()
+    remediation: "Gunakan parameter terikat pada driver database."
+  - id: py-render-template-string
+    title: "render_template_string() dengan template dinamis (SSTI)"
+    severity: high
+    cwe: CWE-1336
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \brender_template_string\s*\(
+    remediation: "Gunakan render_template() dengan file template statis; jangan render string dari user."
+  - id: py-flask-debug
+    title: "Flask debug=True / mode debug aktif"
+    severity: medium
+    cwe: CWE-489
+    cvss: 5.3
+    confidence: high
+    pattern: |-
+      \bapp\.run\s*\([^)]*debug\s*=\s*True
+    remediation: "Jalankan produksi dengan debug=False dan server WSGI produksi (gunicorn/uvicorn)."
+  - id: py-django-debug
+    title: "Django DEBUG = True"
+    severity: medium
+    cwe: CWE-489
+    cvss: 5.3
+    confidence: high
+    pattern: |-
+      (?m)^\s*DEBUG\s*=\s*True\s*(?:#.*)?$
+    remediation: "Set DEBUG=False di produksi dan konfigurasikan ALLOWED_HOSTS."
+  - id: py-path-traversal-open
+    title: "Membuka file dengan path dari input user (path traversal)"
+    severity: high
+    cwe: CWE-22
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      \bopen\s*\(\s*(?:request\.(?:args|form|values|json|GET|POST|files)|input\(|sys\.argv)
+    remediation: "Gunakan allowlist nama file atau resolve path dan pastikan berada di bawah direktori yang diizinkan."
+  - id: py-path-join-user
+    title: "os.path.join dengan input user (potensi path traversal)"
+    severity: medium
+    cwe: CWE-22
+    cvss: 5.9
+    confidence: medium
+    pattern: |-
+      \bos\.path\.join\s*\([^)\n]*(?:request\.(?:args|form|GET|POST|json)|req\.(?:args|query|params))
+    remediation: "Validasi input dengan os.path.basename atau allowlist dan cek prefix direktori."
+  - id: py-ssrf-requests
+    title: "requests/httpx memakai URL dari input user (potensi SSRF)"
+    severity: high
+    cwe: CWE-918
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:requests|httpx|session|client)\.(?:get|post|put|patch|delete|request|head)\s*\(\s*(?:request\.(?:args|form|json|GET|POST)|req\.|url\s*=\s*request\.|f["'][^"']*\{request\.)
+    remediation: "Allowlist skema & host, blokir IP internal/link-local/metadata, dan matikan follow_redirects."
+  - id: py-weak-hash
+    title: "hashlib md5/sha1 (kriptografi lemah)"
+    severity: medium
+    cwe: CWE-328
+    cvss: 5.3
+    confidence: medium
+    pattern: |-
+      \bhashlib\.(?:md5|sha1)\s*\(
+    remediation: "Gunakan SHA-256+ untuk integritas; untuk password gunakan bcrypt/argon2/scrypt."
+  - id: py-django-raw-sql
+    title: "Django .raw()/.extra() dengan string dinamis"
+    severity: high
+    cwe: CWE-89
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \.(?:raw|extra)\s*\(\s*f?["'][^"'\n]*(?:\{|%|\+)
+    remediation: "Gunakan ORM atau raw query berparameter (%s) dengan parameter terpisah."
+  - id: py-hardcoded-secret
+    title: "Secret/kredensial hardcoded di source code"
+    severity: high
+    cwe: CWE-798
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:SECRET_KEY|API_KEY|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN)\s*=\s*["'][^"'\s]{8,}["']
+    exclude_pattern: |-
+      (?i)(?:os\.(?:environ|getenv)|getenv\(|env\.|example|placeholder|changeme|dummy|test[_-]|your[_-]|<)
+    remediation: "Baca secret dari environment/secret manager dan rotasi nilai yang sudah terekspos."

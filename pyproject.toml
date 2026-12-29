@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goodseye"
+version = "2.0.0"
+description = "Goods Eye — toolkit security testing modular berbasis CLI: recon, OSINT, web scan, vulnerability, source, laporan. Developed by Geng."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Geng" }]
+keywords = [
+  "security",
+  "bug-bounty",
+  "recon",
+  "osint",
+  "vulnerability-scanner",
+  "sast",
+  "termux",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Natural Language :: Indonesian",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  "httpx>=0.27",
+  "dnspython>=2.6",
+  "beautifulsoup4>=4.12",
+  "PyYAML>=6.0",
+  "argon2-cffi>=23.1",
+  "cryptography>=42.0",
+  "phonenumbers>=8.13",
+]
+
+[project.optional-dependencies]
+# Backend web lama (dashboard sudah dipensiunkan dari antarmuka utama) hanya
+# dibutuhkan untuk kompatibilitas/test web. CLI tidak memerlukannya.
+web = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "websockets>=12.0",
+  "python-multipart>=0.0.9",
+]
+dev = [
+  "pytest>=8.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "websockets>=12.0",
+  "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+goodseye = "goodseye.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["goodseye*"]
+
+[tool.setuptools.package-data]
+goodseye = [
+  "data/*.json",
+  "data/wordlists/*.txt",
+  "modules/source/rules/*.yml",
+  "modules/osint/*.json",
+  "plugins/templates/*.yaml",
+  "web/static/*",
+  "web/static/vendor/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]

@@ -1,0 +1,26 @@
+id: exposed-backup-archive
+info:
+  name: Exposed Backup Archive
+  author: geng
+  severity: high
+  tags: [exposure, misconfig]
+  cwe: CWE-538
+  cvss: 7.5
+  description: Arsip backup (zip) dapat diunduh publik dan berpotensi memuat source code atau dump database.
+  remediation: Hapus arsip backup dari web root dan blokir akses ke ekstensi arsip.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/backup.zip"
+      - "{{BaseURL}}/www.zip"
+      - "{{BaseURL}}/site.zip"
+      - "{{BaseURL}}/html.zip"
+      - "{{BaseURL}}/app.zip"
+      - "{{BaseURL}}/source.zip"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: binary
+        binary: ["504b0304"]

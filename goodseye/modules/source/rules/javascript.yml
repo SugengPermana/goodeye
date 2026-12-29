@@ -1,0 +1,132 @@
+language: javascript
+name: JavaScript
+extensions: [".js", ".jsx", ".mjs", ".cjs"]
+rules:
+  - id: js-eval
+    title: "Penggunaan eval() — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \beval\s*\(
+    remediation: "Hindari eval(); gunakan JSON.parse atau logika eksplisit."
+  - id: js-new-function
+    title: "new Function() / Function constructor — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \b(?:new\s+Function|Function)\s*\(
+    exclude_pattern: |-
+      \b(?:function|async\s+function)\s*\w*\s*\(
+    remediation: "Hindari Function constructor; gunakan fungsi statis."
+  - id: js-child-process-import
+    title: "Import child_process (eksekusi perintah OS)"
+    severity: medium
+    cwe: CWE-78
+    cvss: 5.3
+    confidence: medium
+    pattern: |-
+      (?i)(?:require\s*\(\s*['"](?:node:)?child_process['"]\s*\)|from\s+['"](?:node:)?child_process['"]|import\s*\(\s*['"](?:node:)?child_process['"]\s*\))
+    remediation: "Batasi penggunaan child_process; jangan teruskan input user ke shell, gunakan execFile/spawn dengan argumen array."
+  - id: js-command-injection
+    title: "Eksekusi perintah dengan input user (command injection)"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.8
+    confidence: high
+    pattern: |-
+      (?i)\b(?:exec|execSync|spawn|spawnSync|execFileSync)\s*\(\s*(?:`[^`]*\$\{[^}]*(?:req\.|request\.|params|query|body|args|input)[^}]*\}[^`]*`|[^)\n]*(?:req\.(?:query|params|body|headers)|request\.(?:query|params|body|args)|ctx\.(?:query|params|request\.body)))
+    remediation: "Gunakan execFile/spawn dengan argumen array tanpa shell; validasi input terhadap allowlist."
+  - id: js-child-process-chained
+    title: "child_process diimpor lalu dipanggil langsung"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      (?i)child_process['"]\s*\)\s*\.\s*(?:exec|execSync|spawn|spawnSync)
+    remediation: "Hindari shell; gunakan argumen array dan validasi ketat."
+  - id: js-innerhtml
+    title: "innerHTML diisi nilai dinamis (potensi DOM XSS)"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      \.innerHTML\s*\+?=\s*(?!['"`]\s*['"`])
+    remediation: "Gunakan textContent atau sanitasi dengan DOMPurify sebelum innerHTML."
+  - id: js-dangerously-set-innerhtml
+    title: "dangerouslySetInnerHTML pada React"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      dangerouslySetInnerHTML
+    remediation: "Sanitasi HTML dengan DOMPurify atau hindari dangerouslySetInnerHTML."
+  - id: js-document-write
+    title: "document.write() dengan nilai dinamis"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      \bdocument\.write(?:ln)?\s*\(\s*(?!['"`])
+    remediation: "Gunakan DOM API aman (createElement/textContent)."
+  - id: js-timer-string
+    title: "setTimeout/setInterval dengan string (mirip eval)"
+    severity: medium
+    cwe: CWE-95
+    cvss: 6.5
+    confidence: high
+    pattern: |-
+      \b(?:setTimeout|setInterval)\s*\(\s*['"`]
+    remediation: "Kirim fungsi sebagai callback, bukan string kode."
+  - id: js-ssrf-fetch
+    title: "fetch/axios memakai input user (potensi SSRF)"
+    severity: high
+    cwe: CWE-918
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:fetch|axios(?:\.(?:get|post|put|patch|delete|request))?|got|superagent)\s*\(\s*(?:req\.(?:query|params|body|headers)|request\.(?:query|params|body|args)|ctx\.(?:query|params)|event\.(?:queryStringParameters|body)|location\.(?:search|hash))
+    remediation: "Allowlist skema & host tujuan, blokir alamat internal/metadata, dan matikan redirect otomatis."
+  - id: js-jwt-verify-no-alg
+    title: "jwt.verify() tanpa opsi algorithms"
+    severity: high
+    cwe: CWE-347
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      jwt\.verify\s*\((?![^)\n]*algorithms)[^)\n]*\)
+    remediation: "Selalu set algorithms: ['RS256'] (atau algoritma yang di-whitelist) dan tolak alg lain."
+  - id: js-nosql-injection
+    title: "Query NoSQL/Mongo memakai objek input user langsung"
+    severity: high
+    cwe: CWE-943
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:find|findOne|findById|updateOne|updateMany|deleteOne|deleteMany|aggregate)\s*\(\s*(?:req\.(?:query|body|params)|request\.(?:query|body)|ctx\.(?:query|params))
+    remediation: "Validasi/coerce tipe field (string) dan tolak operator $ pada input user."
+  - id: js-proto-pollution
+    title: "Potensi prototype pollution (__proto__ / constructor.prototype)"
+    severity: medium
+    cwe: CWE-1321
+    cvss: 5.3
+    confidence: low
+    pattern: |-
+      (?:\[\s*['"]__proto__['"]\s*\]|\.__proto__\s*[=\[]|constructor\s*\[\s*['"]prototype['"]\s*\])
+    remediation: "Gunakan Map/Object.create(null), tolak key __proto__/constructor/prototype, dan validasi merge/set."
+  - id: js-path-traversal
+    title: "Path file dari input user (path traversal)"
+    severity: high
+    cwe: CWE-22
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:res\.sendFile|res\.download|fs\.(?:readFile|readFileSync|createReadStream|writeFile))\s*\([^;\n]*(?:req\.(?:query|params|body)|request\.(?:query|params)|path\.join\([^)]*(?:req\.|request\.))
+    remediation: "Resolve path dan pastikan berada di bawah direktori yang diizinkan (path.resolve + prefix check)."

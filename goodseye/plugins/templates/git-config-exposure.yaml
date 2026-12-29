@@ -1,0 +1,34 @@
+id: git-config-exposure
+info:
+  name: Exposed .git Configuration
+  author: geng
+  severity: medium
+  tags: [exposure, misconfig, secrets]
+  cwe: CWE-538
+  cvss: 5.3
+  description: Direktori .git dapat diakses publik sehingga source code dan riwayat commit berpotensi diambil.
+  remediation: Blokir akses ke /.git di web server atau jangan deploy folder .git.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/config"
+      - "{{BaseURL}}/.git/HEAD"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex:
+          - "(?m)^\\[core\\]"
+          - "^ref: refs/"
+      - type: regex
+        part: body
+        regex:
+          - "repositoryformatversion"
+          - "^ref: refs/heads/"
+      - type: word
+        part: header
+        words: ["text/plain", "application/octet-stream"]
+        condition: or
+        case-insensitive: true

@@ -1,0 +1,31 @@
+id: exposed-env-file
+info:
+  name: Exposed .env File
+  author: geng
+  severity: high
+  tags: [php, node, python, go, exposure, secrets]
+  cwe: CWE-538
+  cvss: 7.5
+  description: File .env dapat diunduh publik dan memuat kredensial/konfigurasi sensitif.
+  remediation: Blokir akses ke dotfile di web server dan rotasi semua secret yang terekspos.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+      - "{{BaseURL}}/.env.production"
+      - "{{BaseURL}}/.env.local"
+      - "{{BaseURL}}/api/.env"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex:
+          - "(?m)^\\s*(APP_KEY|APP_SECRET|SECRET_KEY|DB_PASSWORD|DB_USERNAME|DATABASE_URL|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|STRIPE_SECRET|JWT_SECRET|MAIL_PASSWORD)="
+      - type: regex
+        part: header
+        regex:
+          - "(?i)content-type:\\s*(text/plain|application/octet-stream)"
+        negative: false

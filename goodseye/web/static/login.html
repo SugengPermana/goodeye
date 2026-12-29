@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F26">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Masuk · Goods Eye</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="auth-body">
+  <div class="chart-grid" aria-hidden="true"></div>
+  <main class="auth" data-step="{{step}}">
+    <section class="auth-brand" aria-label="Goods Eye">
+      <div class="auth-brand__top">
+        <span class="brand-mark brand-mark--lg" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img" focusable="false">
+            <circle cx="32" cy="32" r="29" class="bm-ring"/>
+            <circle cx="32" cy="32" r="21" class="bm-ring bm-ring--inner"/>
+            <path d="M8 32c7-10 15-15 24-15s17 5 24 15c-7 10-15 15-24 15S15 42 8 32Z" class="bm-eye"/>
+            <circle cx="32" cy="32" r="8.5" class="bm-iris"/>
+            <circle cx="32" cy="32" r="3.4" class="bm-pupil"/>
+            <path d="M32 3v8M32 53v8M3 32h8M53 32h8" class="bm-tick"/>
+          </svg>
+        </span>
+        <div>
+          <p class="auth-brand__name">Goods Eye</p>
+          <p class="auth-brand__sub">Security testing toolkit · v2</p>
+        </div>
+      </div>
+
+      <div class="auth-chart" aria-hidden="true">
+        <svg viewBox="0 0 420 300" role="img" focusable="false">
+          <defs>
+            <linearGradient id="lg-sweep" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#62D2C3" stop-opacity="0.34"/>
+              <stop offset="1" stop-color="#62D2C3" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="chart-lines">
+            <circle cx="210" cy="150" r="132"/>
+            <circle cx="210" cy="150" r="98"/>
+            <circle cx="210" cy="150" r="64"/>
+            <circle cx="210" cy="150" r="30"/>
+            <path d="M210 8v284M68 150h284"/>
+            <path d="M111 51l198 198M309 51L111 249"/>
+          </g>
+          <path class="chart-sweep" d="M210 150L210 18A132 132 0 0 1 318 84Z" fill="url(#lg-sweep)"/>
+          <path class="chart-arc chart-arc--brass" d="M210 62A88 88 0 0 1 292 194"/>
+          <path class="chart-arc chart-arc--aqua" d="M126 192A98 98 0 0 1 112 118"/>
+          <path class="chart-arc chart-arc--red" d="M68 150A142 142 0 0 1 116 44"/>
+          <g class="chart-blips">
+            <circle cx="282" cy="112" r="4"/>
+            <circle cx="156" cy="186" r="3"/>
+            <circle cx="250" cy="218" r="3.5"/>
+            <circle cx="132" cy="98" r="2.5"/>
+          </g>
+          <g class="chart-labels">
+            <text x="210" y="144" text-anchor="middle">CAKRAWALA</text>
+            <text x="210" y="160" text-anchor="middle">ASET · TEMUAN · JEJAK</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="auth-brand__foot">
+        <p class="auth-coord">06°12′S · 106°49′E &nbsp;·&nbsp; POS 2.0 &nbsp;·&nbsp; OPERATOR TUNGGAL</p>
+        <p class="auth-brand__line">Recon · OSINT · Web · Network · Vulnerability · Source · Report</p>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="Form masuk">
+      <div class="auth-card" data-step="{{step}}">
+        <header class="auth-card__head">
+          <p class="micro" data-step-label="password">GERBANG OPERATOR</p>
+          <p class="micro" data-step-label="totp">VERIFIKASI DUA LANGKAH</p>
+          <h1 class="auth-title" data-step-label="password">Masuk ke panel</h1>
+          <h1 class="auth-title" data-step-label="totp">Masukkan kode 2FA</h1>
+          <p class="auth-lead" data-step-label="password">Gunakan akun yang dibuat lewat <code>goodseye init</code>. Sesi berakhir otomatis setelah masa berlaku habis.</p>
+          <p class="auth-lead" data-step-label="totp">Buka aplikasi autentikator untuk akun <strong>{{username}}</strong>, lalu isi kode 6 digit. Anda juga dapat memakai salah satu recovery code.</p>
+        </header>
+
+        {{notice_block}}
+        {{error_block}}
+
+        <form method="post" action="{{form_action}}" class="auth-form" autocomplete="on" novalidate>
+          <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+          {{hidden_pending}}
+          <input type="hidden" name="next" value="{{next}}">
+
+          <div class="field only-password">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" value="{{username}}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="geng" autofocus>
+          </div>
+          <div class="field only-password">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="••••••••••••">
+          </div>
+
+          <div class="field only-totp">
+            <span class="field-label">Akun</span>
+            <div class="totp-account">
+              <span class="totp-account__dot" aria-hidden="true"></span>
+              <span>{{username}}</span>
+            </div>
+          </div>
+          <div class="field only-totp">
+            <label for="code">Kode autentikator / recovery code</label>
+            <input id="code" name="code" type="text" class="input-code" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="000 000">
+            <p class="field-hint">Kode TOTP berganti setiap 30 detik. Recovery code berbentuk <code>xxxx-xxxx</code>.</p>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--block auth-submit">
+            <span data-step-label="password">Buka Panel</span>
+            <span data-step-label="totp">Verifikasi &amp; Masuk</span>
+          </button>
+        </form>
+
+        <div class="auth-switch only-totp">
+          <a href="/login?next={{next}}" class="link-quiet">← Kembali ke awal (ganti akun / login ulang)</a>
+        </div>
+
+        <div class="auth-note">
+          <span class="auth-note__lock" aria-hidden="true"></span>
+          <span>Cookie sesi <code>HttpOnly</code> · <code>SameSite=Strict</code> · CSRF ganda. Jangan buka panel lewat jaringan publik tanpa TLS.</span>
+        </div>
+      </div>
+
+      <footer class="auth-foot">
+        <span>Goods Eye</span>
+        <span>Developed by Geng</span>
+        <span>© {{year}}</span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

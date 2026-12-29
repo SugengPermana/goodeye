@@ -1,0 +1,24 @@
+id: werkzeug-console
+info:
+  name: Flask Werkzeug Debugger Console Exposed
+  author: geng
+  severity: high
+  tags: [python, flask, misconfig]
+  cwe: CWE-489
+  cvss: 8.1
+  description: Werkzeug interactive debugger console aktif dan dapat diakses; berpotensi berujung RCE (PIN debugger).
+  remediation: Jalankan Flask dengan debug=False di produksi.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/console"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        part: body
+        words: ["Werkzeug", "console"]
+      - type: regex
+        part: body
+        regex: ["(?i)interactive console|debugger is active|__debugger__"]

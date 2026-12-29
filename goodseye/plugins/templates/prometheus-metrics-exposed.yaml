@@ -1,0 +1,24 @@
+id: prometheus-metrics-exposed
+info:
+  name: Prometheus Metrics Endpoint Exposed
+  author: geng
+  severity: low
+  tags: [go, node, python, misconfig, exposure]
+  cwe: CWE-200
+  cvss: 5.3
+  description: Endpoint /metrics terekspos publik dan membocorkan metrik internal aplikasi.
+  remediation: Batasi akses /metrics ke jaringan monitoring internal.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/metrics"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["(?m)^# (HELP|TYPE) [a-zA-Z_:]+"]
+      - type: regex
+        part: body
+        regex: ["^go_goroutines|^process_cpu_seconds|^python_info|^nodejs_|^http_requests_total"]

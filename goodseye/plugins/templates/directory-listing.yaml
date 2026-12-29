@@ -1,0 +1,30 @@
+id: directory-listing
+info:
+  name: Directory Listing Enabled
+  author: geng
+  severity: low
+  tags: [misconfig, exposure]
+  cwe: CWE-548
+  cvss: 5.3
+  description: Web server menampilkan daftar isi direktori (autoindex) sehingga file dapat dienumerasi.
+  remediation: Nonaktifkan autoindex / directory browsing.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/uploads/"
+      - "{{BaseURL}}/backup/"
+      - "{{BaseURL}}/files/"
+      - "{{BaseURL}}/assets/"
+      - "{{BaseURL}}/images/"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["(?i)<title>\\s*Index of\\s*/"]
+      - type: word
+        words: ["Parent Directory", "[To Parent Directory]"]
+        condition: or
+        part: body

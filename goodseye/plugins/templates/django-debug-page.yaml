@@ -1,0 +1,25 @@
+id: django-debug-page
+info:
+  name: Django Debug Error Page (DEBUG=True)
+  author: geng
+  severity: medium
+  tags: [python, django, misconfig]
+  cwe: CWE-489
+  cvss: 5.3
+  description: Halaman error Django menampilkan DEBUG=True beserta traceback dan konfigurasi.
+  remediation: Set DEBUG=False di produksi dan konfigurasikan ALLOWED_HOSTS dengan benar.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/goodseye-nonexistent-404-check/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [404, 500]
+      - type: regex
+        part: body
+        regex: ["You.re seeing this error because you have <code>DEBUG = True|DEBUG = True|Exception Value:|Using the URLconf defined in"]
+      - type: word
+        part: body
+        words: ["Django", "Traceback", "URLconf"]
+        condition: or

@@ -1,0 +1,18 @@
+id: blind-ssrf-oob
+info:
+  name: Blind SSRF via URL Parameter (OOB)
+  author: geng
+  severity: high
+  tags: [ssrf, blind, oob]
+  cwe: CWE-918
+  cvss: 7.4
+  description: Parameter URL memicu callback OOB saat server mengambil sumber eksternal.
+  remediation: Validasi dan allowlist tujuan URL keluar; blokir akses ke metadata/internal network.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/fetch?url={{oob.url}}"
+      - "{{BaseURL}}/proxy?url={{oob.url}}"
+    matchers:
+      - type: oob
+        protocol: [dns, http]

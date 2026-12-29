@@ -1,0 +1,22 @@
+id: laravel-debug-exposure
+info:
+  name: Laravel Debug / Telescope Exposed
+  author: geng
+  severity: medium
+  tags: [php, laravel, misconfig]
+  cwe: CWE-489
+  cvss: 5.3
+  description: Halaman debug Ignition atau Laravel Telescope terekspos tanpa autentikasi.
+  remediation: Nonaktifkan APP_DEBUG di produksi dan batasi akses ke /telescope.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/_ignition/health-check"
+      - "{{BaseURL}}/telescope"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["(?i)ignition|laravel telescope"]

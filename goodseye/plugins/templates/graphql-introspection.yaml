@@ -1,0 +1,31 @@
+id: graphql-introspection
+info:
+  name: GraphQL Introspection Enabled
+  author: geng
+  severity: low
+  tags: [api, graphql, exposure]
+  cwe: CWE-200
+  cvss: 5.3
+  description: GraphQL endpoint mengizinkan introspection sehingga seluruh schema dapat diambil.
+  remediation: Nonaktifkan introspection di produksi atau batasi ke klien tepercaya.
+requests:
+  - method: POST
+    path:
+      - "{{BaseURL}}/graphql"
+      - "{{BaseURL}}/api/graphql"
+      - "{{BaseURL}}/v1/graphql"
+      - "{{BaseURL}}/query"
+    headers:
+      Content-Type: application/json
+    body: '{"query":"{__schema{queryType{name} mutationType{name} types{name kind}}}"}'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["\"data\"\\s*:\\s*\\{\\s*\"__schema\""]
+      - type: word
+        part: body
+        words: ["queryType", "__schema"]

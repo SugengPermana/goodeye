@@ -1,0 +1,21 @@
+# Goods Eye v2 — dependency minimal untuk Termux / Android (CLI)
+#
+# Dashboard web sudah dipensiunkan, jadi uvicorn/fastapi/websockets tidak
+# dipasang. Ini mengurangi paket yang sering gagal dikompilasi di Android
+# (uvloop/httptools) dan mempercepat instalasi.
+#
+# Prasyarat Termux:
+#   pkg install python clang make openssl libffi libxml2 libxslt rust binutils git tmux termux-api
+#   python -m pip install --upgrade pip wheel
+#   python -m pip install -r requirements-termux.txt
+#   python -m pip install -e . --no-deps
+#
+# Jika argon2-cffi / cryptography gagal dikompilasi, pasang paket Termux yang
+# tersedia (pkg search cryptography; pkg search argon2) lalu ulangi.
+httpx>=0.27
+dnspython>=2.6
+beautifulsoup4>=4.12
+PyYAML>=6.0
+argon2-cffi>=23.1
+cryptography>=42.0
+phonenumbers>=8.13

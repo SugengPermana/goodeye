@@ -1,0 +1,28 @@
+id: wordpress-user-enum
+info:
+  name: WordPress User Enumeration via REST API
+  author: geng
+  severity: low
+  tags: [php, wordpress, exposure]
+  cwe: CWE-200
+  cvss: 5.3
+  description: Endpoint REST WordPress membocorkan daftar user (slug) tanpa autentikasi.
+  remediation: Batasi akses /wp-json/wp/v2/users atau gunakan plugin yang menonaktifkan enumerasi user.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/wp-json/wp/v2/users"
+      - "{{BaseURL}}/?rest_route=/wp/v2/users"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["\\[\\{\"id\":\\d+,\"name\":\"[^\"]+\""]
+    extractors:
+      - type: regex
+        name: users
+        part: body
+        regex: ["\"slug\":\"([a-z0-9._-]+)\""]

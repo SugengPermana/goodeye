@@ -1,0 +1,28 @@
+id: phpinfo-exposure
+info:
+  name: PHP Info Page Exposed
+  author: geng
+  severity: low
+  tags: [php, exposure, misconfig]
+  cwe: CWE-200
+  cvss: 5.3
+  description: Halaman phpinfo() terekspos dan membocorkan konfigurasi server, path, serta environment.
+  remediation: Hapus file phpinfo dari server produksi.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/phpinfo.php"
+      - "{{BaseURL}}/info.php"
+      - "{{BaseURL}}/test.php"
+      - "{{BaseURL}}/i.php"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["(?i)phpinfo\\(\\)|PHP Version [0-9]+\\."]
+      - type: regex
+        part: body
+        regex: ["(?i)php version|system\\s*<\\/td>|allow_url_fopen"]

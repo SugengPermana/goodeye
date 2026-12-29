@@ -1,0 +1,29 @@
+id: fastapi-openapi-exposed
+info:
+  name: OpenAPI / Swagger Schema Exposed
+  author: geng
+  severity: info
+  tags: [python, fastapi, node, api, exposure]
+  cwe: CWE-200
+  cvss: 3.7
+  description: Schema OpenAPI dapat diakses publik. Berguna untuk pemetaan API; pastikan tidak membocorkan endpoint internal.
+  remediation: Batasi akses dokumentasi API di produksi bila tidak dimaksudkan publik.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/openapi.json"
+      - "{{BaseURL}}/swagger.json"
+      - "{{BaseURL}}/v3/api-docs"
+      - "{{BaseURL}}/swagger/v1/swagger.json"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["\"openapi\"\\s*:\\s*\"3\\.", "\"swagger\"\\s*:\\s*\"2\\."]
+        condition: or
+      - type: word
+        part: body
+        words: ["\"paths\""]

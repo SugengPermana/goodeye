@@ -1,0 +1,151 @@
+# ===========================================================================
+# Goods Eye v2 — .gitignore
+# Ditulis khusus untuk repo ini: menandai artefak runtime, output scan, dan
+# file rahasia yang tidak boleh ikut ke GitHub.
+#
+# JANGAN diabaikan (memang bagian dari source):
+#   goodseye/data/        -> ports.json, wilayah.json, wordlists bawaan
+#   wordlists/            -> passwords.txt, jwt-secrets.txt, buckets, paths, subdomains
+#   goodseye/plugins/templates/ -> template YAML bawaan
+#   tests/, scripts/, docs.md, README.md, requirements*.txt
+# ===========================================================================
+
+# --- 1. Lingkungan Python, cache, dan hasil build --------------------------
+.venv/
+venv/
+env/
+ENV/
+.venv-*/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+nosetests.xml
+
+# --- 2. Data runtime Goods Eye ---------------------------------------------
+# Default runtime ada di ~/.goodseye (di luar repo). Jika GOODSEYE_HOME
+# diarahkan ke dalam repo, folder ini berisi db.sqlite, master key `key`,
+# config.json, reports/, logs/, templates/ pengguna — jangan pernah di-commit.
+.goodseye/
+goodseye-home/
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Master key enkripsi secret Goods Eye (nama file di data dir: `key`)
+/key
+/.goodseye/key
+# config.json runtime bila GOODSEYE_HOME menunjuk root repo
+/config.json
+
+# --- 3. Output scan, laporan, evidence, dan ekspor data sensitif ------------
+# Direktori output lokal (mis. dibuat lewat --out-dir / --out dari root repo)
+/reports/
+/exports/
+/loot/
+/logs/
+/artifacts/
+/output/
+/data/
+*.log
+*.har
+*.pcap
+*.pcapng
+*.cap
+
+# Ekspor NIK / temuan / laporan di root repo (data pribadi + bukti scan)
+/*nik*.csv
+/*nik*.json
+/*hasil*.csv
+/*hasil*.json
+/*findings*.csv
+/*findings*.json
+/*report*.html
+/*report*.json
+/*report*.md
+
+# --- 4. Secret, kredensial, token, dan kunci --------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
+id_dsa
+id_dsa.*
+.ssh/
+.gnupg/
+.aws/
+.azure/
+.gcloud/
+.kube/
+.docker/
+.netrc
+_netrc
+.npmrc
+.pypirc
+.pgpass
+.my.cnf
+credentials.json
+client_secret*.json
+service-account*.json
+service_account*.json
+application_default_credentials.json
+
+# --- 5. Override lokal Docker Compose ---------------------------------------
+# File override biasanya berisi port/volume/kredensial khusus mesin sendiri.
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+.env.docker
+
+# --- 6. Editor, OS, dan file sementara --------------------------------------
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp

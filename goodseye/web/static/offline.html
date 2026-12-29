@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F26">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Offline · Goods Eye</title>
+  <link rel="icon" href="/static/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #0b1f26;
+      --bg-deep: #07161c;
+      --panel: #102a33;
+      --ink: #efe7d3;
+      --muted: #839ea4;
+      --line: rgba(239, 231, 211, 0.16);
+      --brass: #e3a455;
+      --aqua: #62d2c3;
+      --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-ui: Bahnschrift, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(98, 210, 195, 0.10), transparent 46%),
+        radial-gradient(circle at 80% 90%, rgba(227, 164, 85, 0.08), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.55;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(239, 231, 211, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 231, 211, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(98, 210, 195, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(98, 210, 195, 0.05) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+    }
+    main {
+      position: relative;
+      width: min(560px, 100%);
+      padding: 34px 30px 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(22, 55, 65, 0.92), rgba(16, 42, 51, 0.96));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(239, 231, 211, 0.06);
+      text-align: center;
+    }
+    .chart {
+      width: 168px;
+      height: 168px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .chart .ring { fill: none; stroke: rgba(239, 231, 211, 0.22); stroke-width: 1.5; }
+    .chart .ring--inner { stroke: rgba(98, 210, 195, 0.35); stroke-dasharray: 3 6; }
+    .chart .eye { fill: rgba(98, 210, 195, 0.08); stroke: var(--brass); stroke-width: 2; }
+    .chart .iris { fill: none; stroke: var(--aqua); stroke-width: 2; }
+    .chart .pupil { fill: var(--brass); }
+    .chart .tick { stroke: rgba(239, 231, 211, 0.4); stroke-width: 1.5; stroke-linecap: round; }
+    .chart .slash { stroke: #f04f4f; stroke-width: 3; stroke-linecap: round; }
+    .micro {
+      margin: 0 0 8px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    p.lead {
+      margin: 0 auto 20px;
+      max-width: 44ch;
+      color: #c9d3cc;
+      font-size: 14px;
+    }
+    .note {
+      margin: 0 0 22px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--aqua);
+      border-radius: 4px;
+      background: rgba(10, 32, 40, 0.6);
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn--primary { background: var(--brass); color: #1a1206; }
+    .btn--primary:hover { background: #f0b25f; }
+    .btn--ghost { border-color: var(--line); color: var(--ink); background: transparent; }
+    .btn--ghost:hover { border-color: var(--brass); color: var(--brass); }
+    footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+    }
+    footer strong { color: var(--ink); font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="chart" viewBox="0 0 160 160" role="img" aria-label="Goods Eye">
+      <circle class="ring" cx="80" cy="80" r="72"/>
+      <circle class="ring ring--inner" cx="80" cy="80" r="56"/>
+      <path class="tick" d="M80 2v10M80 148v10M2 80h10M148 80h10M24.8 24.8l7 7M128.2 128.2l7 7M135.2 24.8l-7 7M31.8 128.2l-7 7"/>
+      <path class="eye" d="M22 80c13-19 33-30 58-30s45 11 58 30c-13 19-33 30-58 30S35 99 22 80Z"/>
+      <circle class="iris" cx="80" cy="80" r="19"/>
+      <circle class="pupil" cx="80" cy="80" r="7"/>
+      <path class="slash" d="M34 126L126 34"/>
+    </svg>
+    <p class="micro">Sinyal terputus · Mode offline</p>
+    <h1>Server Goods Eye tidak terjangkau</h1>
+    <p class="lead">Halaman ini berasal dari cache PWA. Panel operator membutuhkan koneksi ke server Goods Eye di perangkat atau jaringan yang sama.</p>
+    <p class="note">Periksa apakah proses <code>goodseye web</code> masih berjalan, sambungan Tailscale/LAN aktif, lalu coba lagi. Data scan, temuan, dan NIK tetap tersimpan di server &mdash; tidak ada data yang dikirim atau disimpan di halaman offline ini.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Coba lagi</a>
+      <a class="btn btn--ghost" href="/login">Halaman masuk</a>
+    </div>
+    <footer><strong>Goods Eye</strong> · Developed by Geng · v2</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Goods Eye v2 — Docker Compose (CLI-first, untuk VPS/Linux)
+# Goods Eye · Developed by Geng
+#
+# Dari root repo:
+#   docker compose build
+#   docker compose run --rm goodseye                  # buka CLI interaktif (banner + menu)
+#   docker compose run --rm goodseye --version
+#   docker compose run --rm goodseye scan https://example.com --profile web-full --scope example.com
+#
+# Monitoring terjadwal (cron di host):
+#   docker compose run --rm goodseye monitor run-due
+#
+# Tidak ada port yang di-publish: dashboard web sudah dipensiunkan dari
+# antarmuka utama. Data (db.sqlite, key, config, reports, logs) tersimpan di
+# volume `goodseye-data` dan TIDAK boleh dibagikan.
+
+services:
+  goodseye:
+    build:
+      context: .
+      dockerfile: scripts/docker/Dockerfile
+    image: goodseye:2.0.0
+    stdin_open: true
+    tty: true
+    environment:
+      GOODSEYE_HOME: /data
+      TERM: "${TERM:-xterm-256color}"
+    volumes:
+      - goodseye-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  goodseye-data:

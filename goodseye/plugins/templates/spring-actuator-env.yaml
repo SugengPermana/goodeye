@@ -1,0 +1,24 @@
+id: spring-actuator-env
+info:
+  name: Spring Boot Actuator Env Exposed
+  author: geng
+  severity: high
+  tags: [java, spring, misconfig, exposure]
+  cwe: CWE-538
+  cvss: 7.5
+  description: Endpoint Actuator /env terekspos dan membocorkan properti konfigurasi (termasuk kredensial).
+  remediation: Batasi endpoint actuator dengan Spring Security atau expose hanya /health.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/actuator/env"
+      - "{{BaseURL}}/env"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["\"propertySources\"\\s*:", "\"activeProfiles\"\\s*:"]
+        condition: or

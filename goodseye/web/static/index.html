@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F26">
+  <meta name="description" content="Goods Eye — meja survei keamanan: recon, OSINT, web scan, vulnerability, source, laporan. Developed by Geng.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Goods Eye · Meja Survei</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/favicon.ico" sizes="any">
+  <link rel="icon" href="/static/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/vendor/xterm.css">
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+  <div class="chart-grid" aria-hidden="true"></div>
+  <div class="app-shell" id="app-shell">
+    <aside class="rail" id="rail" aria-label="Navigasi utama">
+      <a class="rail__brand" href="#dashboard" aria-label="Goods Eye — Ringkasan">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img" focusable="false">
+            <circle cx="32" cy="32" r="29" class="bm-ring"/>
+            <circle cx="32" cy="32" r="21" class="bm-ring bm-ring--inner"/>
+            <path d="M8 32c7-10 15-15 24-15s17 5 24 15c-7 10-15 15-24 15S15 42 8 32Z" class="bm-eye"/>
+            <circle cx="32" cy="32" r="8.5" class="bm-iris"/>
+            <circle cx="32" cy="32" r="3.4" class="bm-pupil"/>
+            <path d="M32 3v8M32 53v8M3 32h8M53 32h8" class="bm-tick"/>
+          </svg>
+        </span>
+        <span class="rail__brandtext">
+          <strong>Goods Eye</strong>
+          <small>Meja Survei · v2</small>
+        </span>
+      </a>
+      <nav class="rail__nav" id="rail-nav"></nav>
+      <div class="rail__foot">
+        <p class="rail__coord">06°12′S · 106°49′E</p>
+        <p class="rail__credit">Goods Eye<br><span>Developed by Geng</span></p>
+      </div>
+    </aside>
+    <div class="rail-scrim" id="rail-scrim" hidden></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-label="Buka navigasi" aria-controls="rail" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <div class="topbar__title">
+          <p class="micro" id="page-kicker">MEJA SURVEI</p>
+          <h1 id="page-title">Ringkasan</h1>
+        </div>
+        <div class="topbar__actions">
+          <button type="button" class="live-pill" id="live-pill" data-act="go-scans" hidden>
+            <span class="live-pill__dot" aria-hidden="true"></span>
+            <span id="live-pill-text">Live</span>
+          </button>
+          <div class="user-chip" title="Operator">
+            <span class="user-chip__avatar" id="user-avatar" aria-hidden="true">G</span>
+            <span class="user-chip__text">
+              <strong id="user-name">…</strong>
+              <small id="user-role">operator</small>
+            </span>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="logout-btn">Keluar</button>
+        </div>
+      </header>
+      <nav class="chip-nav" id="chip-nav" aria-label="Navigasi bagian"></nav>
+
+      <main id="main" class="view" tabindex="-1">
+
+        <!-- ============================== RINGKASAN ============================== -->
+        <section class="tab-panel" id="tab-dashboard" data-panel="dashboard" aria-labelledby="page-title">
+          <div class="dash-grid">
+            <article class="panel iris-panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">PLOTTER IRIS</p>
+                  <h2>Sebaran temuan</h2>
+                </div>
+                <span class="panel__meta" id="iris-updated">—</span>
+              </header>
+              <div class="iris-stage">
+                <svg id="iris-svg" class="iris-svg" viewBox="0 0 360 360" role="img" aria-label="Diagram polar sebaran temuan berdasarkan severity">
+                  <defs>
+                    <radialGradient id="iris-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0" stop-color="#62D2C3" stop-opacity="0.16"/>
+                      <stop offset="0.65" stop-color="#62D2C3" stop-opacity="0.04"/>
+                      <stop offset="1" stop-color="#62D2C3" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="180" cy="180" r="168" fill="url(#iris-glow)"/>
+                  <g class="iris-grid">
+                    <circle cx="180" cy="180" r="154"/>
+                    <circle cx="180" cy="180" r="116"/>
+                    <circle cx="180" cy="180" r="78"/>
+                    <circle cx="180" cy="180" r="40"/>
+                    <path d="M180 12v336M12 180h336"/>
+                    <path d="M61 61l238 238M299 61L61 299"/>
+                  </g>
+                  <g class="iris-ticks" id="iris-ticks"></g>
+                  <g class="iris-arcs" id="iris-arcs"></g>
+                  <circle cx="180" cy="180" r="30" class="iris-core"/>
+                  <circle cx="180" cy="180" r="6" class="iris-pupil"/>
+                </svg>
+                <div class="iris-center">
+                  <span class="iris-center__num" id="iris-total">0</span>
+                  <span class="iris-center__label">temuan</span>
+                </div>
+              </div>
+              <div class="iris-legend" id="iris-legend"></div>
+              <p class="panel__note" id="iris-note">Angka pada busur menunjukkan jumlah temuan per tingkat keparahan.</p>
+            </article>
+
+            <div class="dash-side">
+              <div class="metric-strip" id="dash-metrics" aria-live="polite"></div>
+              <article class="panel panel--live">
+                <header class="panel__head">
+                  <div>
+                    <p class="micro">SINYAL LANGSUNG</p>
+                    <h2>Antrean &amp; scan berjalan</h2>
+                  </div>
+                  <span class="count-badge" id="dash-live-count">0</span>
+                </header>
+                <div id="dash-live" class="live-list"></div>
+              </article>
+              <article class="panel">
+                <header class="panel__head">
+                  <div>
+                    <p class="micro">JADWAL</p>
+                    <h2>Monitor berkala</h2>
+                  </div>
+                  <button type="button" class="btn btn--ghost btn--xs" data-act="go-diff">Kelola</button>
+                </header>
+                <div id="dash-scheduler" class="sched-box"></div>
+              </article>
+            </div>
+
+            <article class="panel dash-span">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">LOG TERAKHIR</p>
+                  <h2>Scan terbaru</h2>
+                </div>
+                <button type="button" class="btn btn--ghost btn--xs" data-act="go-scans">Semua scan</button>
+              </header>
+              <div id="dash-recent-scans" class="table-wrap"></div>
+            </article>
+
+            <article class="panel dash-span">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">SOROTAN</p>
+                  <h2>Temuan terbaru</h2>
+                </div>
+                <button type="button" class="btn btn--ghost btn--xs" data-act="go-findings">Semua temuan</button>
+              </header>
+              <div id="dash-recent-findings" class="finding-stack"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== SCAN ============================== -->
+        <section class="tab-panel" id="tab-scans" data-panel="scans">
+          <div class="two-col two-col--scan">
+            <form class="panel form-panel" id="scan-form" novalidate>
+              <header class="panel__head">
+                <div>
+                  <p class="micro">PELUNCURAN</p>
+                  <h2>Scan baru</h2>
+                </div>
+                <span class="panel__meta">Scope guard aktif</span>
+              </header>
+              <div class="field">
+                <label for="scan-profile">Profil scan</label>
+                <select id="scan-profile" name="profile"></select>
+                <p class="field-hint" id="scan-profile-brief">Pilih profil untuk melihat cakupan tahapan.</p>
+              </div>
+              <div class="field">
+                <label for="scan-target">Target</label>
+                <input id="scan-target" name="target" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://app.example.com atau example.com">
+                <p class="field-hint">Domain, URL, atau IP. Harus cocok dengan aturan scope engagement atau daftar scope eksplisit.</p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="scan-engagement">Engagement</label>
+                  <input id="scan-engagement" name="engagement" type="text" list="engagement-list" autocomplete="off" placeholder="klien-a" maxlength="120">
+                  <datalist id="engagement-list"></datalist>
+                </div>
+                <div class="field">
+                  <label for="scan-scope">Scope eksplisit <span class="label-optional">opsional</span></label>
+                  <input id="scan-scope" name="scope" type="text" autocomplete="off" spellcheck="false" placeholder="example.com, *.example.com, 10.0.0.0/24">
+                </div>
+              </div>
+              <details class="disclosure" open>
+                <summary>Opsi lanjutan</summary>
+                <div class="disclosure__body">
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="scan-auth">Auth profile</label>
+                      <select id="scan-auth" name="auth_profile"><option value="">— tanpa auth —</option></select>
+                    </div>
+                    <div class="field">
+                      <label for="scan-delay">Delay (detik)</label>
+                      <input id="scan-delay" name="delay" type="number" min="0" max="10" step="0.1" placeholder="0.5">
+                    </div>
+                  </div>
+                  <div class="field-row field-row--3">
+                    <div class="field">
+                      <label for="scan-concurrency">Concurrency</label>
+                      <input id="scan-concurrency" name="concurrency" type="number" min="1" max="50" step="1" placeholder="5">
+                    </div>
+                    <div class="field">
+                      <label for="scan-timeout">Timeout (s)</label>
+                      <input id="scan-timeout" name="timeout" type="number" min="1" max="120" step="1" placeholder="15">
+                    </div>
+                    <div class="field">
+                      <label for="scan-maxreq">Max request</label>
+                      <input id="scan-maxreq" name="max_requests" type="number" min="10" max="50000" step="10" placeholder="1200">
+                    </div>
+                  </div>
+                  <div class="check-row">
+                    <label class="check"><input type="checkbox" id="scan-intrusive" name="allow_intrusive"> <span>Izinkan template intrusif</span></label>
+                    <label class="check"><input type="checkbox" id="scan-blind" name="blind"> <span>Uji blind (OOB)</span></label>
+                  </div>
+                </div>
+              </details>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="scan-submit">
+                  <span class="btn__label">Luncurkan scan</span>
+                </button>
+                <button type="reset" class="btn btn--ghost">Reset</button>
+                <span class="form-hint">Target di luar scope akan ditolak sebelum scan dibuat.</span>
+              </div>
+            </form>
+
+            <aside class="panel live-panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">MEJA KENDALI</p>
+                  <h2>Aktif sekarang</h2>
+                </div>
+                <span class="count-badge" id="scan-active-count">0</span>
+              </header>
+              <div id="scan-active" class="live-list live-list--roomy"></div>
+            </aside>
+          </div>
+
+          <article class="panel">
+            <header class="panel__head">
+              <div>
+                <p class="micro">LOG SURVEI</p>
+                <h2>Riwayat scan</h2>
+              </div>
+              <div class="toolbar">
+                <select id="scan-history-status" aria-label="Filter status">
+                  <option value="">Semua status</option>
+                  <option value="running">running</option>
+                  <option value="queued">queued</option>
+                  <option value="done">done</option>
+                  <option value="failed">failed</option>
+                  <option value="cancelled">cancelled</option>
+                </select>
+                <input id="scan-history-q" type="search" placeholder="Cari target / engagement…" aria-label="Cari scan">
+                <button type="button" class="btn btn--ghost btn--sm" id="scan-history-refresh">Segarkan</button>
+              </div>
+            </header>
+            <div id="scan-history" class="table-wrap"></div>
+            <div class="pager" id="scan-pager"></div>
+          </article>
+        </section>
+
+        <!-- ============================== TEMUAN ============================== -->
+        <section class="tab-panel" id="tab-findings" data-panel="findings">
+          <article class="panel">
+            <header class="panel__head panel__head--wrap">
+              <div>
+                <p class="micro">REGISTRI TEMUAN</p>
+                <h2>Semua temuan</h2>
+              </div>
+              <div class="toolbar">
+                <input id="findings-q" type="search" placeholder="Cari nama, evidence, target, CWE…" aria-label="Cari temuan">
+                <button type="button" class="btn btn--ghost btn--sm" id="findings-refresh">Segarkan</button>
+              </div>
+            </header>
+            <div class="sev-filter" id="findings-sev-filter" role="group" aria-label="Filter severity"></div>
+            <div id="findings-list" class="finding-stack"></div>
+            <div class="pager" id="findings-pager"></div>
+          </article>
+        </section>
+
+        <!-- ============================== ASET ============================== -->
+        <section class="tab-panel" id="tab-assets" data-panel="assets">
+          <article class="panel">
+            <header class="panel__head panel__head--wrap">
+              <div>
+                <p class="micro">INVENTARIS</p>
+                <h2>Aset terpetakan</h2>
+              </div>
+              <div class="toolbar">
+                <select id="assets-kind" aria-label="Filter jenis aset"><option value="">Semua jenis</option></select>
+                <input id="assets-q" type="search" placeholder="Cari nilai aset…" aria-label="Cari aset">
+                <button type="button" class="btn btn--ghost btn--sm" id="assets-refresh">Segarkan</button>
+              </div>
+            </header>
+            <div id="assets-list" class="table-wrap"></div>
+            <div class="pager" id="assets-pager"></div>
+          </article>
+        </section>
+
+        <!-- ============================== NIK ============================== -->
+        <section class="tab-panel" id="tab-nik" data-panel="nik">
+          <div class="disclaimer" role="note">
+            <span class="disclaimer__mark" aria-hidden="true">!</span>
+            <div>
+              <strong>Analisis NIK sepenuhnya offline — bukan pencarian nama pemilik.</strong>
+              <p id="nik-disclaimer-text">Nama pemilik NIK tidak dapat diverifikasi dari sumber publik. Data yang ditampilkan berasal dari struktur NIK (kode wilayah Kemendagri, tanggal lahir, jenis kelamin) dan label nama yang Anda masukkan sendiri.</p>
+            </div>
+          </div>
+
+          <div class="nik-layout">
+            <form class="panel form-panel" id="nik-form" novalidate>
+              <header class="panel__head">
+                <div>
+                  <p class="micro">ENTRI BATCH</p>
+                  <h2>Daftar NIK</h2>
+                </div>
+                <span class="panel__meta" id="nik-region-stats">—</span>
+              </header>
+              <div class="field">
+                <label for="nik-input">Satu entri per baris: <code>NIK,Nama</code> atau <code>NIK</code></label>
+                <textarea id="nik-input" rows="9" spellcheck="false" placeholder="3201011505900001,Budi Santoso&#10;3201015508900002,Siti Aminah&#10;3201010101900003"></textarea>
+                <p class="field-hint">Nama hanyalah label dari Anda, bukan hasil pencarian. Maksimal 5.000 entri. BOM/header CSV dilewati otomatis.</p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="nik-file">Impor berkas CSV / TXT <span class="label-optional">opsional</span></label>
+                  <input id="nik-file" type="file" accept=".csv,.txt,text/csv,text/plain">
+                </div>
+                <div class="field">
+                  <label for="nik-refdate">Tanggal acuan usia <span class="label-optional">opsional</span></label>
+                  <input id="nik-refdate" type="date">
+                </div>
+              </div>
+              <div class="form-actions form-actions--wrap">
+                <button type="submit" class="btn btn--primary" id="nik-scan-btn">Analisis sekarang</button>
+                <button type="button" class="btn btn--secondary" id="nik-job-btn">Simpan sebagai scan</button>
+                <button type="button" class="btn btn--ghost" id="nik-example-btn">Isi contoh</button>
+                <button type="button" class="btn btn--ghost" id="nik-clear-btn">Bersihkan</button>
+              </div>
+            </form>
+
+            <div class="nik-results-col">
+              <article class="panel">
+                <header class="panel__head">
+                  <div>
+                    <p class="micro">HASIL BATCH</p>
+                    <h2>Ringkasan &amp; tabel</h2>
+                  </div>
+                  <div class="toolbar">
+                    <button type="button" class="btn btn--ghost btn--xs" id="nik-export-csv" disabled>Ekspor CSV</button>
+                    <button type="button" class="btn btn--ghost btn--xs" id="nik-export-json" disabled>Ekspor JSON</button>
+                  </div>
+                </header>
+                <div id="nik-summary" class="nik-summary empty-note">Belum ada hasil. Tempel daftar NIK lalu klik Analisis sekarang.</div>
+                <div id="nik-province" class="bar-list"></div>
+                <div id="nik-results" class="table-wrap"></div>
+              </article>
+
+              <div class="two-col two-col--even">
+                <article class="panel">
+                  <header class="panel__head">
+                    <div>
+                      <p class="micro">CEK CEPAT</p>
+                      <h2>Satu NIK</h2>
+                    </div>
+                  </header>
+                  <form id="nik-single-form" class="compact-form" novalidate>
+                    <div class="field">
+                      <label for="nik-single">NIK (16 digit)</label>
+                      <input id="nik-single" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="3201011505900001">
+                    </div>
+                    <div class="field">
+                      <label for="nik-single-name">Label nama <span class="label-optional">opsional</span></label>
+                      <input id="nik-single-name" type="text" maxlength="120" placeholder="Nama menurut Anda">
+                    </div>
+                    <button type="submit" class="btn btn--secondary btn--sm">Cek struktur</button>
+                  </form>
+                  <div id="nik-single-result" class="single-result"></div>
+                </article>
+
+                <article class="panel">
+                  <header class="panel__head">
+                    <div>
+                      <p class="micro">KAMUS WILAYAH</p>
+                      <h2>Cari kode wilayah</h2>
+                    </div>
+                  </header>
+                  <form id="nik-region-form" class="compact-form" novalidate>
+                    <div class="field">
+                      <label for="nik-region-q">Nama provinsi / kabupaten / kecamatan atau kode</label>
+                      <div class="input-group">
+                        <input id="nik-region-q" type="search" placeholder="mis. Garut, 32, Jakarta" autocomplete="off">
+                        <button type="submit" class="btn btn--secondary btn--sm">Cari</button>
+                      </div>
+                    </div>
+                  </form>
+                  <div id="nik-regions" class="region-list"><p class="empty-note">Ketik nama wilayah untuk melihat kode Kemendagri.</p></div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== SCOPE & AUTH ============================== -->
+        <section class="tab-panel" id="tab-recon" data-panel="recon">
+          <div class="two-col">
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">PAGAR TARGET</p>
+                  <h2>Scope allowlist</h2>
+                </div>
+                <span class="panel__meta">Deny by default</span>
+              </header>
+              <form id="scope-form" class="inline-form" novalidate>
+                <div class="field">
+                  <label for="scope-engagement">Engagement</label>
+                  <input id="scope-engagement" type="text" list="engagement-list-recon" placeholder="klien-a" maxlength="120" autocomplete="off">
+                  <datalist id="engagement-list-recon"></datalist>
+                </div>
+                <div class="field">
+                  <label for="scope-target">Target</label>
+                  <input id="scope-target" type="text" placeholder="example.com / *.example.com / 10.0.0.0/24 / https://app.example.com" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field field--narrow">
+                  <label for="scope-type">Tipe</label>
+                  <select id="scope-type">
+                    <option value="">Deteksi otomatis</option>
+                    <option value="domain">domain</option>
+                    <option value="wildcard">wildcard</option>
+                    <option value="ip">ip</option>
+                    <option value="cidr">cidr</option>
+                    <option value="url">url</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn--primary btn--sm">Tambah</button>
+              </form>
+              <div class="toolbar toolbar--between">
+                <select id="scope-filter" aria-label="Filter engagement"><option value="">Semua engagement</option></select>
+                <button type="button" class="btn btn--ghost btn--xs" id="scope-refresh">Segarkan</button>
+              </div>
+              <div id="scope-list" class="table-wrap"></div>
+            </article>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">KREDENSIAL TERENKRIPSI</p>
+                  <h2>Auth profile</h2>
+                </div>
+                <span class="panel__meta">AES-GCM · master key lokal</span>
+              </header>
+              <div id="authprofiles-list" class="profile-list"></div>
+              <details class="disclosure disclosure--form">
+                <summary>Tambah / perbarui auth profile</summary>
+                <div class="disclosure__body">
+                  <form id="authprofile-form" class="compact-form" novalidate>
+                    <div class="field-row">
+                      <div class="field">
+                        <label for="ap-name">Nama profil</label>
+                        <input id="ap-name" type="text" placeholder="api-produksi" maxlength="80" autocomplete="off" spellcheck="false">
+                      </div>
+                      <div class="field">
+                        <label for="ap-type">Tipe</label>
+                        <select id="ap-type"></select>
+                      </div>
+                    </div>
+                    <div id="ap-fields" class="ap-fields"></div>
+                    <button type="submit" class="btn btn--primary btn--sm">Simpan profil</button>
+                  </form>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <article class="panel">
+            <header class="panel__head">
+              <div>
+                <p class="micro">OSINT PASIF</p>
+                <h2>Generator dork</h2>
+              </div>
+              <span class="panel__meta">Google · DuckDuckGo · Bing</span>
+            </header>
+            <form id="dork-form" class="inline-form" novalidate>
+              <div class="field">
+                <label for="dork-target">Target</label>
+                <input id="dork-target" type="text" placeholder="example.com" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field field--narrow">
+                <label for="dork-type">Tipe</label>
+                <select id="dork-type">
+                  <option value="domain">domain</option>
+                  <option value="email">email</option>
+                  <option value="org">organisasi</option>
+                  <option value="username">username</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm">Susun dork</button>
+            </form>
+            <div id="dork-results" class="dork-list"></div>
+          </article>
+        </section>
+
+        <!-- ============================== KODE ============================== -->
+        <section class="tab-panel" id="tab-code" data-panel="code">
+          <div class="two-col two-col--code">
+            <form class="panel form-panel" id="code-form" novalidate>
+              <header class="panel__head">
+                <div>
+                  <p class="micro">SAST · SECRETS · SCA</p>
+                  <h2>Pindai kode sumber</h2>
+                </div>
+                <span class="panel__meta">OSV.dev</span>
+              </header>
+              <div class="field">
+                <label for="code-target">Path lokal atau URL repositori Git</label>
+                <input id="code-target" type="text" placeholder="C:\repo\aplikasi atau https://github.com/org/repo" autocomplete="off" spellcheck="false">
+                <p class="field-hint">URL publik akan di-clone shallow ke direktori sementara. Path harus dapat dibaca proses backend.</p>
+              </div>
+              <div class="field">
+                <label for="code-languages">Bahasa <span class="label-optional">opsional, pisahkan koma</span></label>
+                <input id="code-languages" type="text" placeholder="python, javascript, php" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="code-maxfiles">Maks. file</label>
+                  <input id="code-maxfiles" type="number" min="1" max="5000" value="2000">
+                </div>
+                <div class="field field--checkcol">
+                  <span class="field-label">Cakupan</span>
+                  <div class="check-row check-row--col">
+                    <label class="check"><input type="checkbox" id="code-secrets" checked> <span>Secret scanning</span></label>
+                    <label class="check"><input type="checkbox" id="code-sca" checked> <span>SCA (OSV)</span></label>
+                    <label class="check"><input type="checkbox" id="code-osv" checked> <span>Query OSV online</span></label>
+                    <label class="check"><input type="checkbox" id="code-git-history"> <span>Riwayat git</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="code-submit">Pindai repositori</button>
+                <span class="form-hint" id="code-hint">Proses bisa memakan waktu beberapa detik hingga menit.</span>
+              </div>
+            </form>
+
+            <aside class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">RIWAYAT</p>
+                  <h2>Pindaian kode</h2>
+                </div>
+                <button type="button" class="btn btn--ghost btn--xs" id="code-history-refresh">Segarkan</button>
+              </header>
+              <div id="code-history" class="live-list"></div>
+            </aside>
+          </div>
+          <article class="panel" id="code-result-panel" hidden>
+            <header class="panel__head">
+              <div>
+                <p class="micro">HASIL PINDAIAN</p>
+                <h2 id="code-result-title">—</h2>
+              </div>
+              <span class="panel__meta" id="code-result-meta">—</span>
+            </header>
+            <div id="code-result-summary" class="metric-strip metric-strip--four"></div>
+            <div id="code-result-findings" class="finding-stack"></div>
+            <details class="disclosure" id="code-result-details">
+              <summary>Rincian teknis (match SAST, secret, SCA, error)</summary>
+              <div class="disclosure__body" id="code-result-raw"></div>
+            </details>
+          </article>
+        </section>
+
+        <!-- ============================== DIFF & MONITOR ============================== -->
+        <section class="tab-panel" id="tab-diff" data-panel="diff">
+          <div class="two-col">
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">PERBANDINGAN ASET</p>
+                  <h2>Diff dua snapshot</h2>
+                </div>
+                <span class="panel__meta" id="diff-latest-hint">—</span>
+              </header>
+              <form id="diff-form" class="compact-form" novalidate>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="diff-from">Dari scan (snapshot lama)</label>
+                    <select id="diff-from"></select>
+                  </div>
+                  <div class="field">
+                    <label for="diff-to">Ke scan (snapshot baru)</label>
+                    <select id="diff-to"></select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="diff-engagement">Engagement <span class="label-optional">opsional</span></label>
+                    <input id="diff-engagement" type="text" placeholder="mengikuti snapshot" maxlength="120" autocomplete="off">
+                  </div>
+                  <div class="field">
+                    <label for="diff-format">Format laporan diff</label>
+                    <select id="diff-format">
+                      <option value="html">HTML</option>
+                      <option value="md">Markdown</option>
+                      <option value="json">JSON</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions form-actions--wrap">
+                  <button type="submit" class="btn btn--primary btn--sm">Bandingkan</button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="diff-report-btn">Buat laporan diff</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="diff-refresh-btn">Muat ulang snapshot</button>
+                </div>
+              </form>
+              <div id="diff-result" class="diff-result empty-note">Pilih dua scan yang memiliki snapshot aset lalu klik Bandingkan.</div>
+            </article>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">RIWAYAT PERUBAHAN</p>
+                  <h2>Diff tersimpan</h2>
+                </div>
+                <span class="count-badge" id="diff-stored-count">0</span>
+              </header>
+              <div id="diff-stored" class="change-list"></div>
+            </article>
+          </div>
+
+          <div class="two-col">
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">PEMANTAUAN BERKALA</p>
+                  <h2>Monitor</h2>
+                </div>
+                <span class="panel__meta" id="monitor-sched-status">—</span>
+              </header>
+              <div id="monitor-list" class="monitor-list"></div>
+              <details class="disclosure disclosure--form">
+                <summary>Tambah monitor</summary>
+                <div class="disclosure__body">
+                  <form id="monitor-form" class="compact-form" novalidate>
+                    <div class="field-row">
+                      <div class="field">
+                        <label for="mon-engagement">Engagement</label>
+                        <input id="mon-engagement" type="text" list="engagement-list-diff" placeholder="klien-a" maxlength="120" autocomplete="off">
+                        <datalist id="engagement-list-diff"></datalist>
+                      </div>
+                      <div class="field">
+                        <label for="mon-target">Target <span class="label-optional">opsional</span></label>
+                        <input id="mon-target" type="text" placeholder="mengikuti engagement" autocomplete="off" spellcheck="false">
+                      </div>
+                    </div>
+                    <div class="field-row field-row--3">
+                      <div class="field">
+                        <label for="mon-profile">Profil</label>
+                        <select id="mon-profile"></select>
+                      </div>
+                      <div class="field">
+                        <label for="mon-interval">Interval</label>
+                        <input id="mon-interval" type="text" value="24h" placeholder="30m / 12h / 7d">
+                      </div>
+                      <div class="field">
+                        <label for="mon-severity">Ambang alert</label>
+                        <select id="mon-severity">
+                          <option value="info">info</option>
+                          <option value="low">low</option>
+                          <option value="medium" selected>medium</option>
+                          <option value="high">high</option>
+                          <option value="critical">critical</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Kanal notifikasi <span class="label-optional">opsional</span></span>
+                      <div id="mon-channels" class="check-row check-row--wrap"></div>
+                    </div>
+                    <div class="form-actions">
+                      <button type="submit" class="btn btn--primary btn--sm">Simpan monitor</button>
+                      <button type="button" class="btn btn--ghost btn--sm" id="monitor-run-due">Jalankan yang jatuh tempo</button>
+                    </div>
+                  </form>
+                </div>
+              </details>
+            </article>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">ALERT</p>
+                  <h2>Kanal notifikasi</h2>
+                </div>
+                <span class="panel__meta">Telegram · Discord · Slack · Webhook · SMTP</span>
+              </header>
+              <div id="channel-list" class="monitor-list"></div>
+              <details class="disclosure disclosure--form">
+                <summary>Tambah kanal</summary>
+                <div class="disclosure__body">
+                  <form id="channel-form" class="compact-form" novalidate>
+                    <div class="field-row">
+                      <div class="field">
+                        <label for="ch-name">Nama</label>
+                        <input id="ch-name" type="text" placeholder="Alert Telegram" maxlength="80">
+                      </div>
+                      <div class="field">
+                        <label for="ch-type">Tipe</label>
+                        <select id="ch-type"></select>
+                      </div>
+                    </div>
+                    <div id="ch-fields" class="ap-fields"></div>
+                    <button type="submit" class="btn btn--primary btn--sm">Simpan kanal</button>
+                  </form>
+                </div>
+              </details>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== OOB ============================== -->
+        <section class="tab-panel" id="tab-oob" data-panel="oob">
+          <div class="two-col">
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">OUT-OF-BAND</p>
+                  <h2>Status provider</h2>
+                </div>
+                <div class="toolbar">
+                  <button type="button" class="btn btn--ghost btn--xs" id="oob-test-btn">Uji callback</button>
+                  <button type="button" class="btn btn--ghost btn--xs" id="oob-refresh-btn">Segarkan</button>
+                </div>
+              </header>
+              <div id="oob-status" class="oob-status"></div>
+              <p class="panel__note">Interactsh publik/self-hosted atau webhook kustom. Secret, correlation ID, dan private key disimpan terenkripsi. Atur provider di <button type="button" class="linklike" data-act="go-settings-oob">Pengaturan → OOB</button>.</p>
+            </article>
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">INTERAKSI</p>
+                  <h2>Callback masuk</h2>
+                </div>
+                <label class="check check--sm"><input type="checkbox" id="oob-session-filter"> <span>Hanya sesi terpilih</span></label>
+              </header>
+              <div id="oob-interactions" class="interaction-list empty-note">Pilih sesi untuk melihat interaksi, atau tampilkan semua interaksi terbaru.</div>
+            </article>
+          </div>
+          <article class="panel">
+            <header class="panel__head">
+              <div>
+                <p class="micro">SESI OOB</p>
+                <h2>Daftar sesi</h2>
+              </div>
+              <label class="check check--sm"><input type="checkbox" id="oob-show-closed"> <span>Tampilkan sesi ditutup</span></label>
+            </header>
+            <div id="oob-sessions" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- ============================== LAPORAN ============================== -->
+        <section class="tab-panel" id="tab-reports" data-panel="reports">
+          <div class="two-col two-col--report">
+            <form class="panel form-panel" id="report-form" novalidate>
+              <header class="panel__head">
+                <div>
+                  <p class="micro">DOKUMEN</p>
+                  <h2>Bangun laporan scan</h2>
+                </div>
+                <span class="panel__meta">HTML self-contained · JSON · Markdown</span>
+              </header>
+              <div class="field">
+                <label for="report-scan">Scan</label>
+                <select id="report-scan"></select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="report-format">Format</label>
+                  <select id="report-format">
+                    <option value="html">HTML (self-contained)</option>
+                    <option value="json">JSON</option>
+                    <option value="md">Markdown</option>
+                  </select>
+                </div>
+                <div class="field field--checkcol">
+                  <span class="field-label">Sertakan</span>
+                  <div class="check-row check-row--col">
+                    <label class="check"><input type="checkbox" id="report-assets" checked> <span>Aset</span></label>
+                    <label class="check"><input type="checkbox" id="report-diff" checked> <span>Diff aset</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="report-submit">Bangun laporan</button>
+                <span class="form-hint">Laporan disimpan di <code>~/.goodseye/reports</code> dan dibersihkan otomatis (maks. 60 per jenis).</span>
+              </div>
+            </form>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">ARSIP</p>
+                  <h2>Berkas laporan</h2>
+                </div>
+                <button type="button" class="btn btn--ghost btn--xs" id="reports-refresh">Segarkan</button>
+              </header>
+              <div id="report-list" class="report-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== TEMPLATE ============================== -->
+        <section class="tab-panel" id="tab-templates" data-panel="templates">
+          <div class="two-col two-col--template">
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">NUCLEI-STYLE YAML</p>
+                  <h2>Pustaka template</h2>
+                </div>
+                <div class="toolbar">
+                  <select id="tpl-filter-sev" aria-label="Filter severity">
+                    <option value="">Semua severity</option>
+                    <option value="critical">critical</option>
+                    <option value="high">high</option>
+                    <option value="medium">medium</option>
+                    <option value="low">low</option>
+                    <option value="info">info</option>
+                  </select>
+                  <button type="button" class="btn btn--ghost btn--xs" id="tpl-refresh">Segarkan</button>
+                </div>
+              </header>
+              <div id="tpl-errors" class="tpl-errors" hidden></div>
+              <div id="tpl-list" class="tpl-list"></div>
+            </article>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div>
+                  <p class="micro">IMPOR &amp; VALIDASI</p>
+                  <h2>Template kustom</h2>
+                </div>
+                <span class="panel__meta">Maks. 512 KB / file</span>
+              </header>
+              <form id="tpl-form" class="compact-form" novalidate>
+                <div class="field">
+                  <label for="tpl-filename">Nama file</label>
+                  <input id="tpl-filename" type="text" value="template.yaml" maxlength="80" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="tpl-text">Isi YAML</label>
+                  <textarea id="tpl-text" rows="12" spellcheck="false" placeholder="id: contoh-check&#10;info:&#10;  name: Contoh check&#10;  severity: info&#10;  author: [anda]&#10;requests:&#10;  - method: GET&#10;    path: [&quot;/{{BaseURL}}/.well-known/security.txt&quot;]&#10;    matchers:&#10;      - type: status&#10;        status: [200]"></textarea>
+                </div>
+                <div class="form-actions form-actions--wrap">
+                  <button type="button" class="btn btn--secondary btn--sm" id="tpl-validate-btn">Validasi</button>
+                  <button type="submit" class="btn btn--primary btn--sm">Impor template</button>
+                  <label class="btn btn--ghost btn--sm file-btn">Impor .zip<input id="tpl-zip" type="file" accept=".zip,application/zip" hidden></label>
+                </div>
+              </form>
+              <form id="tpl-url-form" class="inline-form" novalidate>
+                <div class="field">
+                  <label for="tpl-url">Impor dari URL YAML / ZIP</label>
+                  <input id="tpl-url" type="url" placeholder="https://raw.githubusercontent.com/…/check.yaml" autocomplete="off" spellcheck="false">
+                </div>
+                <button type="submit" class="btn btn--secondary btn--sm">Unduh &amp; impor</button>
+              </form>
+              <div id="tpl-import-result" class="import-result"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== UTILITAS ============================== -->
+        <section class="tab-panel" id="tab-utils" data-panel="utils">
+          <nav class="subnav" id="util-subnav" aria-label="Alat utilitas">
+            <button type="button" class="subnav__btn is-active" data-util="encoder">Encoder</button>
+            <button type="button" class="subnav__btn" data-util="jwt">JWT</button>
+            <button type="button" class="subnav__btn" data-util="hash">Hash</button>
+            <button type="button" class="subnav__btn" data-util="payloads">Payload</button>
+            <button type="button" class="subnav__btn" data-util="repeater">Repeater</button>
+            <button type="button" class="subnav__btn" data-util="login">Login tester</button>
+            <button type="button" class="subnav__btn" data-util="dork">Dork</button>
+          </nav>
+
+          <div class="util-pane" data-util-pane="encoder">
+            <div class="two-col two-col--even">
+              <article class="panel form-panel">
+                <header class="panel__head"><div><p class="micro">TRANSFORMASI</p><h2>Encode / Decode</h2></div></header>
+                <div class="field">
+                  <label for="enc-data">Input</label>
+                  <textarea id="enc-data" rows="6" spellcheck="false" placeholder="Teks atau payload ter-encode…"></textarea>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="enc-scheme">Skema</label>
+                    <select id="enc-scheme"></select>
+                  </div>
+                  <div class="field field--actions">
+                    <button type="button" class="btn btn--primary btn--sm" id="enc-encode-btn">Encode</button>
+                    <button type="button" class="btn btn--secondary btn--sm" id="enc-decode-btn">Decode</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="enc-copy-btn">Salin</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="enc-output">Hasil</label>
+                  <textarea id="enc-output" rows="5" spellcheck="false" readonly placeholder="Hasil akan muncul di sini…"></textarea>
+                </div>
+              </article>
+              <article class="panel">
+                <header class="panel__head"><div><p class="micro">SEMUA SKEMA</p><h2>Encode-all / Decode-all</h2></div></header>
+                <div class="toolbar">
+                  <button type="button" class="btn btn--secondary btn--sm" id="enc-all-btn">Encode semua skema</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="enc-decode-all-btn">Coba decode semua</button>
+                </div>
+                <div id="enc-all-result" class="kv-result empty-note">Hasil semua skema tampil di sini.</div>
+              </article>
+            </div>
+          </div>
+
+          <div class="util-pane" data-util-pane="jwt" hidden>
+            <article class="panel form-panel">
+              <header class="panel__head"><div><p class="micro">TANPA VERIFIKASI SIGNATURE</p><h2>JWT inspector</h2></div></header>
+              <div class="field">
+                <label for="jwt-token">Token JWT</label>
+                <textarea id="jwt-token" rows="4" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.…"></textarea>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="jwt-inspect-btn">Inspeksi token</button>
+              <div id="jwt-result" class="jwt-result"></div>
+            </article>
+          </div>
+
+          <div class="util-pane" data-util-pane="hash" hidden>
+            <div class="two-col two-col--even">
+              <article class="panel form-panel">
+                <header class="panel__head"><div><p class="micro">DIGEST</p><h2>Hash &amp; HMAC</h2></div></header>
+                <div class="field">
+                  <label for="hash-text">Teks</label>
+                  <textarea id="hash-text" rows="4" spellcheck="false" placeholder="Teks yang akan di-hash…"></textarea>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="hash-algo">Algoritma HMAC</label>
+                    <select id="hash-algo"></select>
+                  </div>
+                  <div class="field">
+                    <label for="hash-key">Kunci HMAC <span class="label-optional">opsional</span></label>
+                    <input id="hash-key" type="text" autocomplete="off" spellcheck="false" placeholder="kosongkan untuk hash biasa">
+                  </div>
+                </div>
+                <button type="button" class="btn btn--primary btn--sm" id="hash-compute-btn">Hitung hash</button>
+              </article>
+              <article class="panel form-panel">
+                <header class="panel__head"><div><p class="micro">IDENTIFIKASI</p><h2>Kenali jenis hash</h2></div></header>
+                <div class="field">
+                  <label for="hash-identify-value">Nilai hash</label>
+                  <input id="hash-identify-value" type="text" autocomplete="off" spellcheck="false" placeholder="5f4dcc3b5aa765d61d8327deb882cf99">
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" id="hash-identify-btn">Identifikasi</button>
+                <div id="hash-identify-result" class="kv-result"></div>
+              </article>
+            </div>
+            <article class="panel">
+              <header class="panel__head"><div><p class="micro">HASIL</p><h2>Keluaran hash</h2></div></header>
+              <div id="hash-result" class="kv-result empty-note">Masukkan teks lalu klik Hitung hash.</div>
+            </article>
+          </div>
+
+          <div class="util-pane" data-util-pane="payloads" hidden>
+            <article class="panel">
+              <header class="panel__head panel__head--wrap">
+                <div><p class="micro">CHEATSHEET</p><h2>Payload generator</h2></div>
+                <div class="toolbar">
+                  <select id="payload-category" aria-label="Kategori payload"></select>
+                  <input id="payload-q" type="search" placeholder="Cari payload / catatan…" aria-label="Cari payload">
+                  <button type="button" class="btn btn--ghost btn--sm" id="payload-load-btn">Muat</button>
+                </div>
+              </header>
+              <div id="payload-list" class="payload-list"></div>
+            </article>
+          </div>
+
+          <div class="util-pane" data-util-pane="repeater" hidden>
+            <form class="panel form-panel" id="repeater-form" novalidate>
+              <header class="panel__head">
+                <div><p class="micro">HTTP LANGSUNG</p><h2>Repeater</h2></div>
+                <span class="panel__meta">Maks. body 200 KB</span>
+              </header>
+              <div class="field-row field-row--repeater">
+                <div class="field field--narrow">
+                  <label for="rp-method">Method</label>
+                  <select id="rp-method"></select>
+                </div>
+                <div class="field">
+                  <label for="rp-url">URL</label>
+                  <input id="rp-url" type="url" placeholder="https://target.example/api/v1/me" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+              <div class="field-row field-row--even">
+                <div class="field">
+                  <label for="rp-headers">Header <span class="label-optional">satu per baris: Nama: nilai</span></label>
+                  <textarea id="rp-headers" rows="5" spellcheck="false" placeholder="Accept: application/json&#10;Authorization: Bearer …"></textarea>
+                </div>
+                <div class="field">
+                  <label for="rp-body">Body</label>
+                  <textarea id="rp-body" rows="5" spellcheck="false" placeholder='{"key":"value"}'></textarea>
+                </div>
+              </div>
+              <div class="check-row">
+                <label class="check"><input type="checkbox" id="rp-follow"> <span>Ikuti redirect</span></label>
+                <div class="inline-number"><label for="rp-timeout">Timeout (s)</label><input id="rp-timeout" type="number" min="1" max="30" value="15"></div>
+                <button type="submit" class="btn btn--primary btn--sm" id="rp-send-btn">Kirim request</button>
+              </div>
+              <div id="rp-result" class="rp-result empty-note">Respons tampil di sini.</div>
+            </form>
+          </div>
+
+          <div class="util-pane" data-util-pane="login" hidden>
+            <form class="panel form-panel" id="login-test-form" novalidate>
+              <header class="panel__head">
+                <div><p class="micro">OTORISASI TERUJI</p><h2>Login form tester</h2></div>
+                <span class="panel__meta">Rate-limit aware</span>
+              </header>
+              <div class="field">
+                <label for="lt-url">URL halaman / form login</label>
+                <input id="lt-url" type="url" placeholder="https://target.example/login" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field-row field-row--even">
+                <div class="field">
+                  <label for="lt-usernames">Username <span class="label-optional">satu per baris; kosong = pakai wordlist</span></label>
+                  <textarea id="lt-usernames" rows="4" spellcheck="false" placeholder="admin&#10;user"></textarea>
+                </div>
+                <div class="field">
+                  <label for="lt-passwords">Password <span class="label-optional">satu per baris; kosong = pakai wordlist</span></label>
+                  <textarea id="lt-passwords" rows="4" spellcheck="false" placeholder="password123&#10;admin123"></textarea>
+                </div>
+              </div>
+              <div class="field-row field-row--3">
+                <div class="field">
+                  <label for="lt-userwl">Wordlist username</label>
+                  <select id="lt-userwl"></select>
+                </div>
+                <div class="field">
+                  <label for="lt-passwl">Wordlist password</label>
+                  <select id="lt-passwl"></select>
+                </div>
+                <div class="field">
+                  <label for="lt-maxattempts">Maks. percobaan</label>
+                  <input id="lt-maxattempts" type="number" min="1" max="200" value="24">
+                </div>
+              </div>
+              <details class="disclosure">
+                <summary>Deteksi field &amp; lanjutan</summary>
+                <div class="disclosure__body">
+                  <div class="field-row field-row--3">
+                    <div class="field"><label for="lt-ufield">Field username</label><input id="lt-ufield" type="text" placeholder="otomatis" autocomplete="off" spellcheck="false"></div>
+                    <div class="field"><label for="lt-pfield">Field password</label><input id="lt-pfield" type="text" placeholder="otomatis" autocomplete="off" spellcheck="false"></div>
+                    <div class="field"><label for="lt-method">Method</label><select id="lt-method"><option value="POST">POST</option><option value="GET">GET</option></select></div>
+                  </div>
+                  <div class="field-row">
+                    <div class="field"><label for="lt-success">Regex sukses <span class="label-optional">opsional</span></label><input id="lt-success" type="text" placeholder="logout|dashboard" autocomplete="off" spellcheck="false"></div>
+                    <div class="field"><label for="lt-failure">Regex gagal <span class="label-optional">opsional</span></label><input id="lt-failure" type="text" placeholder="invalid|incorrect" autocomplete="off" spellcheck="false"></div>
+                  </div>
+                  <div class="check-row">
+                    <label class="check"><input type="checkbox" id="lt-ratelimit" checked> <span>Deteksi rate-limit</span></label>
+                    <label class="check"><input type="checkbox" id="lt-stoplock" checked> <span>Berhenti saat terkunci</span></label>
+                  </div>
+                </div>
+              </details>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="lt-submit">Uji login</button>
+                <span class="form-hint">Hanya gunakan pada target yang diizinkan. Uji dibatasi 200 percobaan dan diberi jeda.</span>
+              </div>
+              <div id="lt-result" class="lt-result empty-note">Hasil pengujian tampil di sini.</div>
+            </form>
+          </div>
+
+          <div class="util-pane" data-util-pane="dork" hidden>
+            <article class="panel">
+              <header class="panel__head"><div><p class="micro">PENCARIAN PASIF</p><h2>Dork builder</h2></div></header>
+              <form id="util-dork-form" class="inline-form" novalidate>
+                <div class="field"><label for="util-dork-target">Target</label><input id="util-dork-target" type="text" placeholder="example.com" autocomplete="off" spellcheck="false"></div>
+                <div class="field field--narrow"><label for="util-dork-type">Tipe</label><select id="util-dork-type"><option value="domain">domain</option><option value="email">email</option><option value="org">organisasi</option><option value="username">username</option></select></div>
+                <button type="submit" class="btn btn--primary btn--sm">Susun dork</button>
+              </form>
+              <div id="util-dork-results" class="dork-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== PENGATURAN ============================== -->
+        <section class="tab-panel" id="tab-settings" data-panel="settings">
+          <nav class="subnav" id="settings-subnav" aria-label="Bagian pengaturan">
+            <button type="button" class="subnav__btn is-active" data-settings="scan">Scan</button>
+            <button type="button" class="subnav__btn" data-settings="oob">OOB</button>
+            <button type="button" class="subnav__btn" data-settings="integrations">Integrasi</button>
+            <button type="button" class="subnav__btn" data-settings="security">Keamanan akun</button>
+          </nav>
+
+          <div class="settings-pane" data-settings-pane="scan">
+            <form class="panel form-panel" id="settings-scan-form" novalidate>
+              <header class="panel__head">
+                <div><p class="micro">DEFAULTS · config.json</p><h2>Pengaturan scan</h2></div>
+                <span class="panel__meta">Berlaku untuk scan berikutnya</span>
+              </header>
+              <div id="settings-scan-fields"></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan pengaturan scan</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="settings-pane" data-settings-pane="oob" hidden>
+            <form class="panel form-panel" id="settings-oob-form" novalidate>
+              <header class="panel__head">
+                <div><p class="micro">CALLBACK</p><h2>Provider OOB</h2></div>
+                <span class="panel__meta">Interactsh · Webhook</span>
+              </header>
+              <div class="field-row">
+                <div class="field">
+                  <label for="oob-provider">Provider</label>
+                  <select id="oob-provider">
+                    <option value="interactsh_public">interactsh_public</option>
+                    <option value="interactsh_self">interactsh_self</option>
+                    <option value="webhook">webhook</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="oob-ttl">TTL sesi (jam)</label>
+                  <input id="oob-ttl" type="number" min="1" max="168" step="1" value="24">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="oob-server">Server Interactsh publik</label>
+                  <input id="oob-server" type="text" placeholder="oast.pro" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="oob-self">URL Interactsh self-hosted</label>
+                  <input id="oob-self" type="text" placeholder="https://interactsh.internal.example" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+              <div class="field">
+                <label for="oob-callback">Callback base URL <span class="label-optional">wajib untuk provider webhook; harus dapat dijangkau target</span></label>
+                <input id="oob-callback" type="text" placeholder="https://panel.example.com" autocomplete="off" spellcheck="false">
+                <p class="field-hint">Webhook panel: <code>/oob/c/&lt;token&gt;.&lt;correlation_id&gt;</code></p>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan pengaturan OOB</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="settings-pane" data-settings-pane="integrations" hidden>
+            <form class="panel form-panel" id="settings-integrations-form" novalidate>
+              <header class="panel__head">
+                <div><p class="micro">API KEY TERENKRIPSI</p><h2>Integrasi layanan</h2></div>
+                <span class="panel__meta">Kosongkan untuk menghapus</span>
+              </header>
+              <div id="settings-integrations-fields"></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan integrasi</button>
+                <span class="form-hint">Nilai bertopeng tidak akan menimpa secret yang sudah tersimpan.</span>
+              </div>
+            </form>
+          </div>
+
+          <div class="settings-pane" data-settings-pane="security" hidden>
+            <div class="two-col two-col--even">
+              <article class="panel form-panel">
+                <header class="panel__head"><div><p class="micro">KREDENSIAL</p><h2>Username &amp; password</h2></div></header>
+                <form id="change-username-form" class="compact-form" novalidate>
+                  <div class="field"><label for="cu-username">Username baru</label><input id="cu-username" type="text" maxlength="64" autocomplete="username" spellcheck="false"></div>
+                  <div class="field"><label for="cu-password">Password saat ini</label><input id="cu-password" type="password" autocomplete="current-password"></div>
+                  <button type="submit" class="btn btn--secondary btn--sm">Ubah username</button>
+                </form>
+                <hr class="rule">
+                <form id="change-password-form" class="compact-form" novalidate>
+                  <div class="field"><label for="cp-current">Password saat ini</label><input id="cp-current" type="password" autocomplete="current-password"></div>
+                  <div class="field-row">
+                    <div class="field"><label for="cp-new">Password baru</label><input id="cp-new" type="password" autocomplete="new-password"></div>
+                    <div class="field"><label for="cp-confirm">Ulangi password baru</label><input id="cp-confirm" type="password" autocomplete="new-password"></div>
+                  </div>
+                  <p class="field-hint" id="cp-hint">Minimal 12 karakter, tidak mengandung username.</p>
+                  <button type="submit" class="btn btn--secondary btn--sm">Ubah password</button>
+                </form>
+              </article>
+
+              <article class="panel form-panel">
+                <header class="panel__head">
+                  <div><p class="micro">2FA · TOTP</p><h2>Autentikasi dua langkah</h2></div>
+                  <span class="status-tag" id="twofa-status">—</span>
+                </header>
+                <div id="twofa-box"></div>
+              </article>
+            </div>
+
+            <article class="panel">
+              <header class="panel__head">
+                <div><p class="micro">SESI AKTIF</p><h2>Perangkat &amp; sesi login</h2></div>
+                <button type="button" class="btn btn--danger-ghost btn--xs" id="sessions-revoke-others">Cabut semua sesi lain</button>
+              </header>
+              <div id="sessions-list" class="table-wrap"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== TERMINAL ============================== -->
+        <section class="tab-panel" id="tab-terminal" data-panel="terminal">
+          <article class="panel terminal-panel">
+            <header class="terminal-bar">
+              <div class="terminal-bar__info">
+                <span class="mode-tag" id="term-mode-tag">SAFE CONSOLE</span>
+                <span class="terminal-bar__status" id="term-status">Belum terhubung</span>
+              </div>
+              <div class="terminal-bar__actions">
+                <button type="button" class="btn btn--ghost btn--xs" id="term-mode-btn">Aktifkan Full Shell</button>
+                <button type="button" class="btn btn--ghost btn--xs" id="term-reconnect-btn">Sambung ulang</button>
+                <button type="button" class="btn btn--ghost btn--xs" id="term-clear-btn">Bersihkan</button>
+                <button type="button" class="btn btn--danger-ghost btn--xs" id="term-close-btn">Putuskan</button>
+              </div>
+            </header>
+            <div class="terminal-keys" id="term-keys" aria-label="Tombol terminal">
+              <button type="button" class="key-btn" data-key="esc">Esc</button>
+              <button type="button" class="key-btn" data-key="tab">Tab</button>
+              <button type="button" class="key-btn" data-key="ctrl-c">Ctrl+C</button>
+              <button type="button" class="key-btn" data-key="ctrl-l">Ctrl+L</button>
+              <button type="button" class="key-btn" data-key="up">↑</button>
+              <button type="button" class="key-btn" data-key="down">↓</button>
+              <button type="button" class="key-btn" data-key="left">←</button>
+              <button type="button" class="key-btn" data-key="right">→</button>
+              <button type="button" class="key-btn" data-key="paste">Tempel</button>
+            </div>
+            <div class="terminal-stage" id="terminal-stage">
+              <div id="terminal" class="terminal-host" aria-label="Terminal web"></div>
+              <div class="terminal-veil" id="term-veil" hidden>
+                <p id="term-veil-title">Terminal terputus</p>
+                <p class="terminal-veil__sub" id="term-veil-sub">Klik Sambung ulang untuk membuka sesi terminal baru.</p>
+              </div>
+            </div>
+            <footer class="terminal-foot">
+              <span id="term-foot-mode">Safe Console — hanya perintah <code>goodseye</code>.</span>
+              <span>Idle timeout <span id="term-idle">—</span> · sesi terminal ditutup otomatis saat logout.</span>
+            </footer>
+          </article>
+        </section>
+
+      </main>
+
+      <footer class="app-footer">
+        <span>Goods Eye · Developed by Geng</span>
+        <span id="foot-meta">v2</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Dialog detail scan -->
+  <dialog id="scan-dialog" class="modal modal--wide" aria-labelledby="scan-dialog-title">
+    <div class="modal__frame">
+      <header class="modal__head">
+        <div>
+          <p class="micro" id="scan-dialog-kicker">DETAIL SCAN</p>
+          <h2 id="scan-dialog-title">Scan</h2>
+        </div>
+        <button type="button" class="icon-btn" id="scan-dialog-close" aria-label="Tutup">✕</button>
+      </header>
+      <div class="modal__body" id="scan-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Dialog prompt generik -->
+  <dialog id="prompt-dialog" class="modal modal--sm" aria-labelledby="prompt-title">
+    <form method="dialog" class="modal__frame" id="prompt-form">
+      <header class="modal__head">
+        <div><p class="micro">KONFIRMASI</p><h2 id="prompt-title">—</h2></div>
+        <button type="button" class="icon-btn" id="prompt-close" aria-label="Tutup">✕</button>
+      </header>
+      <div class="modal__body">
+        <p id="prompt-message" class="prompt-message"></p>
+        <div class="field" id="prompt-field">
+          <label for="prompt-input" id="prompt-label">Input</label>
+          <input id="prompt-input" type="text" autocomplete="off">
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="prompt-cancel">Batal</button>
+          <button type="submit" class="btn btn--primary" id="prompt-ok">Lanjut</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal modal--sm" aria-labelledby="confirm-title">
+    <div class="modal__frame">
+      <header class="modal__head">
+        <div><p class="micro">KONFIRMASI</p><h2 id="confirm-title">—</h2></div>
+        <button type="button" class="icon-btn" id="confirm-close" aria-label="Tutup">✕</button>
+      </header>
+      <div class="modal__body">
+        <p id="confirm-message" class="prompt-message"></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="confirm-cancel">Batal</button>
+          <button type="button" class="btn btn--danger" id="confirm-ok">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><div class="noscript">Goods Eye memerlukan JavaScript untuk panel interaktif ini.</div></noscript>
+
+  <script src="/static/vendor/xterm.js"></script>
+  <script src="/static/vendor/addon-fit.js"></script>
+  <script src="/static/vendor/addon-web-links.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

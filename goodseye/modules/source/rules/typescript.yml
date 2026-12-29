@@ -1,0 +1,121 @@
+language: typescript
+name: TypeScript
+extensions: [".ts", ".tsx", ".mts", ".cts"]
+rules:
+  - id: ts-eval
+    title: "Penggunaan eval() — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \beval\s*\(
+    remediation: "Hindari eval(); gunakan JSON.parse atau logika eksplisit."
+  - id: ts-new-function
+    title: "new Function() — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \bnew\s+Function\s*\(
+    remediation: "Hindari Function constructor; gunakan fungsi statis."
+  - id: ts-child-process
+    title: "Penggunaan child_process (eksekusi perintah OS)"
+    severity: high
+    cwe: CWE-78
+    cvss: 7.3
+    confidence: medium
+    pattern: |-
+      (?i)(?:require\s*\(\s*['"](?:node:)?child_process['"]\s*\)|from\s+['"](?:node:)?child_process['"])
+    remediation: "Gunakan execFile/spawn dengan argumen array tanpa shell; jangan teruskan input user."
+  - id: ts-command-injection
+    title: "Eksekusi perintah dengan input user (command injection)"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.8
+    confidence: high
+    pattern: |-
+      (?i)\b(?:exec|execSync|spawn|spawnSync|execFileSync)\s*\(\s*(?:`[^`]*\$\{[^}]*(?:req\.|request\.|params|query|body|args|input)[^}]*\}[^`]*`|[^)\n]*(?:req\.(?:query|params|body|headers)|request\.(?:query|params|body|args)|ctx\.(?:query|params|request\.body)))
+    remediation: "Gunakan execFile/spawn dengan argumen array tanpa shell; validasi input terhadap allowlist."
+  - id: ts-innerhtml
+    title: "innerHTML diisi nilai dinamis (potensi DOM XSS)"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      \.innerHTML\s*\+?=\s*(?!['"`]\s*['"`])
+    remediation: "Gunakan textContent atau sanitasi dengan DOMPurify sebelum innerHTML."
+  - id: ts-dangerously-set-innerhtml
+    title: "dangerouslySetInnerHTML pada React"
+    severity: medium
+    cwe: CWE-79
+    cvss: 6.1
+    confidence: medium
+    pattern: |-
+      dangerouslySetInnerHTML
+    remediation: "Sanitasi HTML dengan DOMPurify atau hindari dangerouslySetInnerHTML."
+  - id: ts-ssrf-fetch
+    title: "fetch/axios memakai input user (potensi SSRF)"
+    severity: high
+    cwe: CWE-918
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:fetch|axios(?:\.(?:get|post|put|patch|delete|request))?|got|superagent)\s*\(\s*(?:req\.(?:query|params|body|headers)|request\.(?:query|params|body|args)|ctx\.(?:query|params)|event\.(?:queryStringParameters|body)|location\.(?:search|hash))
+    remediation: "Allowlist skema & host tujuan, blokir alamat internal/metadata, dan matikan redirect otomatis."
+  - id: ts-jwt-verify-no-alg
+    title: "jwt.verify() tanpa opsi algorithms"
+    severity: high
+    cwe: CWE-347
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      jwt\.verify\s*\((?![^)\n]*algorithms)[^)\n]*\)
+    remediation: "Selalu set algorithms: ['RS256'] (atau algoritma yang di-whitelist) dan tolak alg lain."
+  - id: ts-nosql-injection
+    title: "Query NoSQL/Mongo memakai objek input user langsung"
+    severity: high
+    cwe: CWE-943
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:find|findOne|findById|updateOne|updateMany|deleteOne|deleteMany|aggregate)\s*\(\s*(?:req\.(?:query|body|params)|request\.(?:query|body)|ctx\.(?:query|params))
+    remediation: "Validasi/coerce tipe field (string) dan tolak operator $ pada input user."
+  - id: ts-proto-pollution
+    title: "Potensi prototype pollution (__proto__ / constructor.prototype)"
+    severity: medium
+    cwe: CWE-1321
+    cvss: 5.3
+    confidence: low
+    pattern: |-
+      (?:\[\s*['"]__proto__['"]\s*\]|\.__proto__\s*[=\[]|constructor\s*\[\s*['"]prototype['"]\s*\])
+    remediation: "Gunakan Map/Object.create(null), tolak key __proto__/constructor/prototype, dan validasi merge/set."
+  - id: ts-path-traversal
+    title: "Path file dari input user (path traversal)"
+    severity: high
+    cwe: CWE-22
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:res\.sendFile|res\.download|fs\.(?:readFile|readFileSync|createReadStream|writeFile))\s*\([^;\n]*(?:req\.(?:query|params|body)|request\.(?:query|params)|path\.join\([^)]*(?:req\.|request\.))
+    remediation: "Resolve path dan pastikan berada di bawah direktori yang diizinkan (path.resolve + prefix check)."
+  - id: ts-unsafe-any-request
+    title: "Input request di-cast paksa ke tipe (as any / as unknown as)"
+    severity: low
+    cwe: CWE-20
+    cvss: 3.7
+    confidence: low
+    pattern: |-
+      \b(?:req|request|ctx)\.(?:query|body|params)\b[^;\n]*\bas\s+(?:any|unknown\s+as\s+\w+)
+    remediation: "Validasi runtime (zod/class-validator/io-ts) sebelum memakai input; hindari cast paksa."
+  - id: ts-disable-tls-verify
+    title: "Verifikasi TLS dinonaktifkan (rejectUnauthorized: false)"
+    severity: medium
+    cwe: CWE-295
+    cvss: 5.9
+    confidence: high
+    pattern: |-
+      rejectUnauthorized\s*:\s*false
+    remediation: "Aktifkan verifikasi sertifikat TLS; gunakan CA kustom bila diperlukan."

@@ -1,0 +1,114 @@
+language: php
+name: PHP
+extensions: [".php", ".phtml", ".php3", ".php4", ".php5", ".php7", ".phps", ".inc", ".module"]
+rules:
+  - id: php-eval
+    title: "Penggunaan eval() — eksekusi kode dinamis"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \beval\s*\(
+    remediation: "Hindari eval(); gunakan logika eksplisit, allowlist, atau parser yang aman."
+  - id: php-create-function
+    title: "create_function() — eksekusi kode dinamis (deprecated)"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \bcreate_function\s*\(
+    remediation: "Ganti create_function() dengan closure/anonymous function."
+  - id: php-command-exec
+    title: "Eksekusi perintah shell (system/exec/shell_exec/passthru/popen/proc_open)"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      \b(?:system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(
+    remediation: "Hindari penerusan input user ke shell; gunakan allowlist argumen dan escapeshellarg bila terpaksa."
+  - id: php-include-user-input
+    title: "include/require dengan input user (potensi LFI/RFI)"
+    severity: high
+    cwe: CWE-98
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \b(?:include|require)(?:_once)?\s*\(?\s*[^;\n]*(?:\$_(?:GET|POST|REQUEST|COOKIE|FILES|SERVER)|\$(?:file|page|path|template|view|inc|load)\b)
+    remediation: "Petakan input user ke allowlist file statis; jangan menggabungkan input langsung ke include/require."
+  - id: php-unserialize
+    title: "unserialize() data tidak tepercaya (potensi object injection)"
+    severity: high
+    cwe: CWE-502
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      \bunserialize\s*\(
+    exclude_pattern: |-
+      (?:allowed_classes\s*=>\s*false|json_decode)
+    remediation: "Gunakan json_decode(); bila unserialize diperlukan, set allowed_classes=false dan verifikasi integritas data (HMAC)."
+  - id: php-extract
+    title: "extract() — variabel dapat ditimpa input user"
+    severity: medium
+    cwe: CWE-621
+    cvss: 5.3
+    confidence: medium
+    pattern: |-
+      \bextract\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE|SERVER)
+    remediation: "Hindari extract() pada data input; akses field secara eksplisit."
+  - id: php-sql-concat
+    title: "Konkatenasi string SQL dengan variabel/input user"
+    severity: high
+    cwe: CWE-89
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      (?i)["']\s*(?:SELECT|INSERT|UPDATE|DELETE)\b[^"'\n]*["']\s*\.\s*\$_(?:GET|POST|REQUEST|COOKIE|SERVER)
+    remediation: "Gunakan PDO/MySQLi prepared statement dengan parameter terikat."
+  - id: php-sql-concat-var
+    title: "Query SQL dibangun dari konkatenasi variabel"
+    severity: medium
+    cwe: CWE-89
+    cvss: 6.5
+    confidence: medium
+    pattern: |-
+      (?i)(?:mysql_query|mysqli_query|->query|pg_query)\s*\([^;\n]*(?:["']\s*\.\s*\$|\.\s*\$_(?:GET|POST|REQUEST|COOKIE))
+    remediation: "Gunakan prepared statement; jangan konkatenasi variabel ke query SQL."
+  - id: php-preg-replace-e
+    title: "preg_replace() dengan modifier /e (eksekusi kode)"
+    severity: high
+    cwe: CWE-95
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      preg_replace\s*\(\s*['"][^'"\n]*/[a-zA-Z]*e[a-zA-Z]*['"]
+    remediation: "Gunakan preg_replace_callback() dan hilangkan modifier /e."
+  - id: php-weak-hash-password
+    title: "md5()/sha1() dipakai pada input kredensial"
+    severity: medium
+    cwe: CWE-328
+    cvss: 5.9
+    confidence: low
+    pattern: |-
+      (?i)\b(?:md5|sha1)\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)\s*\[[^\]]*(?:pass|pwd|secret|token)
+    remediation: "Gunakan password_hash() (bcrypt/argon2) untuk password dan HMAC-SHA256 untuk token."
+  - id: php-file-include-var
+    title: "include/require memakai variabel (tinjau potensi LFI)"
+    severity: medium
+    cwe: CWE-98
+    cvss: 5.3
+    confidence: low
+    pattern: |-
+      \b(?:include|require)(?:_once)?\s*\(?\s*\$[A-Za-z_][A-Za-z0-9_]*
+    remediation: "Validasi variabel path terhadap allowlist sebelum include/require."
+  - id: php-move-uploaded-file
+    title: "Upload file tanpa validasi ekstensi yang terlihat (move_uploaded_file)"
+    severity: medium
+    cwe: CWE-434
+    cvss: 6.5
+    confidence: low
+    pattern: |-
+      \bmove_uploaded_file\s*\(
+    remediation: "Validasi tipe MIME, ekstensi allowlist, ubah nama file, dan simpan di luar document root."

@@ -1,0 +1,24 @@
+id: go-pprof-exposed
+info:
+  name: Go net/http/pprof Debug Endpoint Exposed
+  author: geng
+  severity: medium
+  tags: [go, misconfig, exposure]
+  cwe: CWE-489
+  cvss: 5.3
+  description: Endpoint /debug/pprof terekspos dan dapat membocorkan profil memori, goroutine, serta cmdline proses.
+  remediation: Jangan registrasikan net/http/pprof di mux publik; gunakan listener admin terpisah.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/debug/pprof/"
+      - "{{BaseURL}}/debug/pprof/goroutine?debug=1"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        part: body
+        words: ["Types of profiles available", "goroutine profile:"]
+        condition: or

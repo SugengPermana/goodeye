@@ -1,0 +1,116 @@
+language: golang
+name: Go
+extensions: [".go"]
+rules:
+  - id: go-exec-user-input
+    title: "os/exec.Command dengan input user (command injection)"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \bexec\.Command(?:Context)?\s*\([^)\n]*(?:r\.(?:URL\.Query|FormValue|PostFormValue)\(|c\.(?:Query|Param|PostForm|DefaultQuery|Bind)\(|ctx\.(?:Query|FormValue|Param)\(|req\.(?:URL\.Query|FormValue|URL\.Path))
+    remediation: "Gunakan argumen tetap/allowlist; jangan teruskan input user ke shell atau binary dengan argumen bebas."
+  - id: go-exec-shell
+    title: "exec.Command memanggil shell (sh/bash/cmd /c)"
+    severity: high
+    cwe: CWE-78
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      \bexec\.Command(?:Context)?\s*\([^)]*["'](?:sh|bash|/bin/sh|/bin/bash|cmd(?:\.exe)?|powershell(?:\.exe)?)["']\s*,\s*["'](?:-c|/c|-Command)
+    remediation: "Hindari shell; panggil binary langsung dengan argumen array yang tervalidasi."
+  - id: go-sql-sprintf
+    title: "Query SQL dibangun dengan fmt.Sprintf / konkatenasi"
+    severity: high
+    cwe: CWE-89
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      (?i)(?:\.(?:Query|QueryRow|Exec|QueryContext|QueryRowContext|ExecContext))\s*\(\s*(?:fmt\.Sprintf\s*\(|["'`][^"'`\n]*(?:SELECT|INSERT|UPDATE|DELETE)[^"'`\n]*["'`]\s*\+)
+    remediation: "Gunakan placeholder $1/? dan kirim nilai sebagai argumen terpisah."
+  - id: go-sql-sprintf-any
+    title: "fmt.Sprintf membentuk query SQL"
+    severity: high
+    cwe: CWE-89
+    cvss: 8.1
+    confidence: medium
+    pattern: |-
+      (?i)fmt\.Sprintf\s*\(\s*["'`][^"'`\n]*(?:SELECT|INSERT|UPDATE|DELETE)[^"'`\n]*%[sdvq]
+    remediation: "Gunakan query berparameter; jangan format string SQL dengan nilai user."
+  - id: go-template-user-input
+    title: "text/template atau html/template di-parse dari input user (SSTI)"
+    severity: high
+    cwe: CWE-1336
+    cvss: 8.1
+    confidence: high
+    pattern: |-
+      (?i)template\.(?:New|Must|New\w*)\s*\([^)]*\)\s*\.(?:Parse|ParseFiles|ParseGlob)\s*\([^)\n]*(?:r\.(?:URL\.Query|FormValue|PostFormValue)\(|c\.(?:Query|Param|PostForm)\(|ctx\.(?:Query|FormValue)\(|req\.|user|input)
+    remediation: "Gunakan template statis dan kirim input user sebagai data konteks, bukan sumber template."
+  - id: go-tls-insecure
+    title: "TLS InsecureSkipVerify: true"
+    severity: medium
+    cwe: CWE-295
+    cvss: 5.9
+    confidence: high
+    pattern: |-
+      InsecureSkipVerify\s*:\s*true
+    remediation: "Aktifkan verifikasi sertifikat; tambahkan CA kustom ke RootCAs bila memakai sertifikat internal."
+  - id: go-weak-crypto
+    title: "Penggunaan hash/kriptografi lemah (md5/sha1/des/rc4)"
+    severity: medium
+    cwe: CWE-328
+    cvss: 5.3
+    confidence: high
+    pattern: |-
+      \b(?:(?:md5|sha1)\.(?:New|Sum)|(?:des|rc4)\.New\w*)\s*\(
+    remediation: "Gunakan SHA-256+ untuk integritas, bcrypt/argon2 untuk password, dan AES-GCM untuk enkripsi."
+  - id: go-unsafe
+    title: "Penggunaan paket unsafe"
+    severity: medium
+    cwe: CWE-242
+    cvss: 5.3
+    confidence: medium
+    pattern: |-
+      \bunsafe\.(?:Pointer|String|Slice|StringData|StringHeader|SliceHeader)\b
+    remediation: "Hindari unsafe; gunakan API aman dari standard library."
+  - id: go-ssrf-user-input
+    title: "http.Get/http.Post memakai input user (potensi SSRF)"
+    severity: high
+    cwe: CWE-918
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      \bhttp\.(?:Get|Post|PostForm|Head)\s*\(\s*(?:r\.(?:URL\.Query|FormValue)\(|c\.(?:Query|Param|PostForm)\(|ctx\.(?:Query|FormValue)\(|req\.|user|input)
+    exclude_pattern: |-
+      \bhttp\.(?:Get|Post|PostForm|Head)\s*\(\s*["']https?://
+    remediation: "Allowlist host/skema, blokir IP internal/metadata, dan gunakan http.Client dengan CheckRedirect terbatas."
+  - id: go-file-user-input
+    title: "Membaca file dengan path dari input user (path traversal)"
+    severity: high
+    cwe: CWE-22
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      \b(?:os|ioutil)\.(?:Open|OpenFile|ReadFile)\s*\([^)\n]*(?:filepath\.Join\s*\([^)]*(?:r\.|c\.|ctx\.|req\.)|r\.(?:URL\.Query|FormValue)\(|c\.(?:Query|Param)\(|ctx\.(?:Query|FormValue)\()
+    remediation: "Bersihkan path dengan filepath.Clean, verifikasi dengan filepath.Rel bahwa hasil berada di bawah direktori yang diizinkan."
+  - id: go-path-traversal-glob
+    title: "http.FileServer / http.ServeFile dengan path user"
+    severity: medium
+    cwe: CWE-22
+    cvss: 5.9
+    confidence: medium
+    pattern: |-
+      \bhttp\.(?:ServeFile|StripPrefix)\s*\([^)\n]*(?:r\.URL\.(?:Path|Query)|c\.(?:Param|Query)|ctx\.(?:Param|Query))
+    remediation: "Gunakan http.FileServer dengan direktori terisolasi (http.Dir) tanpa meneruskan path mentah user."
+  - id: go-hardcoded-credentials
+    title: "Kredensial hardcoded di source code"
+    severity: high
+    cwe: CWE-798
+    cvss: 7.5
+    confidence: medium
+    pattern: |-
+      (?i)\b(?:password|passwd|secret|api[_-]?key|token)\s*:?=\s*["'][^"'\s]{6,}["']
+    exclude_pattern: |-
+      (?i)(?:os\.Getenv|Getenv\(|example|placeholder|changeme|dummy|test|your[_-])
+    remediation: "Pindahkan secret ke environment/secret manager dan rotasi nilai yang sudah terlanjur commit."

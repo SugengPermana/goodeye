@@ -1,0 +1,28 @@
+id: exposed-sql-dump
+info:
+  name: Exposed SQL Dump
+  author: geng
+  severity: high
+  tags: [exposure, misconfig]
+  cwe: CWE-538
+  cvss: 7.5
+  description: File dump SQL dapat diunduh publik dan memuat struktur serta data database.
+  remediation: Hapus dump dari web root, gunakan direktori di luar document root, dan rotasi kredensial.
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/backup.sql"
+      - "{{BaseURL}}/db.sql"
+      - "{{BaseURL}}/dump.sql"
+      - "{{BaseURL}}/database.sql"
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ["(?i)(CREATE TABLE|INSERT INTO|MySQL dump|PostgreSQL database dump|SQLite format)"]
+      - type: regex
+        part: body
+        regex: ["(?i)(INSERT INTO|CREATE TABLE|-- (MySQL|PostgreSQL|SQLite))"]

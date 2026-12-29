@@ -1,0 +1,1 @@
+"""Modul OSINT Goods Eye."""
